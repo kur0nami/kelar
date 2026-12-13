@@ -1,0 +1,254 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --bg-canvas: #faf9f5;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1efe8;
+  --band-sage: #edf3ee;
+  --band-linen: #f2efe7;
+  --band-card: #ffffff;
+  --band-border: #d9e2dc;
+  --tone-1: #ffffff;
+  --tone-2: #f4f2eb;
+  --tone-3: #ebe7dc;
+  --bg-grid-header: #f4f2eb;
+  --bg-cell-target: #eef9f2;
+  --bg-cell-active: #dbf2e4;
+  --text-primary: #121513;
+  --text-secondary: #525954;
+  --text-muted: #6c746e;
+  --border-line: #e2dfd5;
+  --border-strong: #121513;
+  --brand-primary: #115e38;
+  --brand-primary-hover: #0d4a2c;
+  --on-brand-primary: #ffffff;
+  --accent-amber: #a1520b;
+  --accent-amber-soft: #fdf3e3;
+  --on-accent-soft: #6e3606;
+  --danger: #b91c1c;
+  --danger-soft: #fef2f2;
+  --focus-ring: #115e38;
+  --bevel-color: #093a21;
+  --studio-shell-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 32px 72px -28px rgba(18, 21, 19, 0.14),
+    0 8px 22px -10px rgba(18, 21, 19, 0.06);
+
+  --font-display: "Newsreader", Georgia, Cambria, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: #0a0c0b;
+  --bg-surface: #111513;
+  --bg-subtle: #181e1b;
+  --band-sage: #0e1512;
+  --band-linen: #101512;
+  --band-card: #141c18;
+  --band-border: #233029;
+  --tone-1: #111513;
+  --tone-2: #171c19;
+  --tone-3: #1e2521;
+  --bg-grid-header: #151a17;
+  --bg-cell-target: #0c2619;
+  --bg-cell-active: #123825;
+  --text-primary: #f3f2ed;
+  --text-secondary: #a2aba5;
+  --text-muted: #848e87;
+  --border-line: #222a26;
+  --border-strong: #f3f2ed;
+  --brand-primary: #34d399;
+  --brand-primary-hover: #6ee7b7;
+  --on-brand-primary: #042113;
+  --accent-amber: #fbbf24;
+  --accent-amber-soft: #2e2008;
+  --on-accent-soft: #fde68a;
+  --danger: #f87171;
+  --danger-soft: #2e1111;
+  --focus-ring: #34d399;
+  --bevel-color: #15803d;
+  --studio-shell-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.05) inset,
+    0 36px 80px -26px rgba(0, 0, 0, 0.8),
+    0 10px 26px -10px rgba(0, 0, 0, 0.55);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  overflow-x: clip;
+  line-height: 1.6;
+}
+
+/* R-39: cursor affordance in base CSS layer */
+a[href],
+button:not(:disabled),
+summary,
+select:not(:disabled),
+label[for],
+input[type="checkbox"]:not(:disabled),
+input[type="radio"]:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+[role="tab"]:not([aria-disabled="true"]),
+[role="switch"]:not([aria-disabled="true"]),
+[role="slider"] {
+  cursor: pointer;
+}
+
+button:disabled,
+select:disabled,
+input:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+/* R-32: visible keyboard focus */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-excel {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.hairline {
+  border-color: var(--border-line);
+}
+
+.studio-shell {
+  box-shadow: var(--studio-shell-shadow);
+}
+
+/* Smooth tonal transitions between sections (zero jarring hard jumps) */
+.section-blend-sage {
+  background: linear-gradient(
+    180deg,
+    var(--bg-canvas) 0%,
+    var(--band-sage) 10%,
+    var(--band-sage) 90%,
+    var(--bg-canvas) 100%
+  );
+}
+
+.section-blend-linen {
+  background: linear-gradient(
+    180deg,
+    var(--bg-canvas) 0%,
+    var(--band-linen) 14%,
+    var(--band-linen) 100%
+  );
+}
+
+/* Tactile 3D bevel button */
+.btn-tactile {
+  box-shadow: 0 3px 0 var(--bevel-color);
+  transition: transform 140ms ease, box-shadow 140ms ease, background-color 150ms ease;
+}
+
+.btn-tactile:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 var(--bevel-color);
+}
+
+.btn-tactile:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--bevel-color);
+}
+
+/* Bottom alpha dissolve on hero showcase sheet */
+.hero-sheet-fade {
+  -webkit-mask-image: linear-gradient(to bottom, #000 66%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 66%, transparent 100%);
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  background: var(--brand-primary);
+  color: var(--on-brand-primary);
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+@keyframes fadeUpEditorial {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-editorial-in {
+  animation: fadeUpEditorial 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.thin-scroll::-webkit-scrollbar {
+  height: 7px;
+  width: 7px;
+}
+
+.thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: var(--border-line);
+  border-radius: 999px;
+}
+
+.thin-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
