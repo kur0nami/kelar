@@ -17,10 +17,10 @@ import {
 } from './utils/storage';
 
 const ROUTE_TITLES: Record<string, string> = {
-  '/': 'Kelar. | Lab Excel Siap Magang',
-  '/belajar': 'Ruang Belajar | Kelar.',
-  '/latihan': 'Studio Latihan 1.000 Baris | Kelar.',
-  '/tes': 'Simulasi Tes Magang | Kelar.',
+  '/': 'Offsheet. | Lab Excel Siap Magang',
+  '/belajar': 'Ruang Belajar | Offsheet.',
+  '/latihan': 'Studio Latihan 1.000 Baris | Offsheet.',
+  '/tes': 'Simulasi Tes Magang | Offsheet.',
 };
 
 export function App() {
@@ -43,7 +43,7 @@ export function App() {
   }, [theme]);
 
   useEffect(() => {
-    document.title = ROUTE_TITLES[path] ?? 'Kelar. | Lab Excel Siap Magang';
+    document.title = ROUTE_TITLES[path] ?? 'Offsheet. | Lab Excel Siap Magang';
   }, [path]);
 
   useEffect(() => {
@@ -112,7 +112,7 @@ export function App() {
           >
             <BrandMark className="w-6 h-6 text-[var(--text-primary)]" />
             <span className="font-display text-xl font-semibold tracking-tight">
-              Kelar<span className="text-[var(--brand-primary)]">.</span>
+              Offsheet<span className="text-[var(--brand-primary)]">.</span>
             </span>
           </a>
 
@@ -263,7 +263,7 @@ export function App() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[var(--text-secondary)]">
           <div className="flex items-center gap-3">
             <span className="font-display font-semibold text-base text-[var(--text-primary)]">
-              Kelar<span className="text-[var(--brand-primary)]">.</span>
+              Offsheet<span className="text-[var(--brand-primary)]">.</span>
             </span>
             <span>Lab Excel Siap Magang</span>
           </div>

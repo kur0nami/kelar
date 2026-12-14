@@ -1,9 +1,9 @@
-# Kelar. Design System (V4.5 - Soft Tonal Editorial Studio)
+# Offsheet. Design System (V4.5 - Soft Tonal Editorial Studio)
 
 Dial: ENERGY 3 / RHYTHM 3 / MOTION 3
 
 ## Design Read
-Interactive corporate-Excel flagship learning studio (**Kelar.**) for Indonesian college students preparing for internships, featuring a Floating Pill Nav, GLSL Silk Shader + Interactive `<|>` Split-Slider Hero, smooth tonal section blending (`#FAF9F5` -> `#EDF3EE` -> `#FAF9F5` -> `#F2EFE7` in Light; `#0A0C0B` -> `#0E1512` -> `#0A0C0B` -> `#101512` in Dark), and a 60fps virtualized 1,000-row spreadsheet IDE.
+Interactive corporate-Excel flagship learning studio (**Offsheet.**) for Indonesian college students preparing for internships, featuring a Floating Pill Nav, GLSL Silk Shader + Interactive `<|>` Split-Slider Hero, smooth tonal section blending (`#FAF9F5` -> `#EDF3EE` -> `#FAF9F5` -> `#F2EFE7` in Light; `#0A0C0B` -> `#0E1512` -> `#0A0C0B` -> `#101512` in Dark), and a 60fps virtualized 1,000-row spreadsheet IDE.
 
 ## Palette (Smooth Tonal Transitions)
 ### Light (Warm Cream, Soft Sage & Linen)

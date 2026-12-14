@@ -30,10 +30,21 @@ export function BrandMark({ className = 'w-7 h-7' }: BrandMarkProps) {
         rx="1.5"
         fill="var(--brand-primary)"
       />
-      {/* Geometric K lettermark */}
+      {/* Geometric O / offset-sheet monogram */}
+      <rect
+        x="10.5"
+        y="9"
+        width="13"
+        height="16"
+        rx="6.5"
+        stroke="currentColor"
+        strokeWidth="2.8"
+      />
       <path
-        d="M11.5 9.5V24.5H14.5V18.4L20.6 24.5H24.6L17.4 17.3L24.1 9.5H20.3L14.5 16.3V9.5H11.5Z"
-        fill="currentColor"
+        d="M13 17H21"
+        stroke="var(--brand-primary)"
+        strokeWidth="2"
+        strokeLinecap="round"
       />
     </svg>
   );

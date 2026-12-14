@@ -201,7 +201,7 @@ export function PivotLab({ module, isCompleted, onModulePassed }: PivotLabProps)
     const wsRaw = XLSX.utils.aoa_to_sheet(rawAoa);
     XLSX.utils.book_append_sheet(wb, wsPivot, 'Hasil_Pivot');
     XLSX.utils.book_append_sheet(wb, wsRaw, 'Data_Sumber_960');
-    XLSX.writeFile(wb, `${module.sheetName}.xlsx`);
+    XLSX.writeFile(wb, `Offsheet_${module.sheetName}.xlsx`);
   };
 
   const rawSlice = records.slice(rawOffset, rawOffset + RAW_PAGE_SIZE);

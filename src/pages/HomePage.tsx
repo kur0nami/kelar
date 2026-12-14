@@ -51,7 +51,7 @@ export function HomePage({
           </h1>
 
           <p className="text-base sm:text-lg text-[var(--text-secondary)] max-w-[62ch] mx-auto leading-relaxed">
-            <strong className="font-semibold text-[var(--text-primary)]">Kelar.</strong> memisahkan ruang baca teori dari studio praktik{' '}
+            <strong className="font-semibold text-[var(--text-primary)]">Offsheet.</strong> memisahkan ruang baca teori dari studio praktik{' '}
             <span className="font-mono-excel tabular-nums text-[var(--text-primary)]">850-1.000</span> baris, biar mahasiswa calon anak magang bisa kuasai dari{' '}
             <span className="font-mono-excel text-[var(--text-primary)]">
               SUM, AVERAGE, VLOOKUP, XLOOKUP

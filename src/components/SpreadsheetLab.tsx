@@ -308,9 +308,9 @@ export function SpreadsheetLab({ module, isCompleted, onModulePassed }: Spreadsh
 
   const handleDownloadXlsx = () => {
     if (!session) return;
-    session.exportToXlsx(module.sheetName, `Kelar_${module.sheetName}.xlsx`);
+    session.exportToXlsx(module.sheetName, `Offsheet_${module.sheetName}.xlsx`);
     setStatusNotice(
-      `File Kelar_${module.sheetName}.xlsx (${module.rowCount.toLocaleString('id-ID')} baris + rumus dinamis) siap dibuka di Excel.`,
+      `File Offsheet_${module.sheetName}.xlsx (${module.rowCount.toLocaleString('id-ID')} baris + rumus dinamis) siap dibuka di Excel.`,
     );
   };
 
