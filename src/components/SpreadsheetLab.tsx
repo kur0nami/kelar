@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowCounterClockwise,
   ArrowDown,
+  ArrowUpRight,
   Check,
   CheckCircle,
   DownloadSimple,
@@ -21,17 +22,25 @@ interface SpreadsheetLabProps {
   module: LessonModule;
   isCompleted: boolean;
   onModulePassed: (moduleId: string) => void;
+  onOpenGuide?: () => void;
+  isExamMode?: boolean;
 }
 
-const ROW_HEIGHT = 40;
-const VIEWPORT_HEIGHT = 440;
+const ROW_HEIGHT = 34;
 const OVERSCAN = 5;
 
-export function SpreadsheetLab({ module, isCompleted, onModulePassed }: SpreadsheetLabProps) {
+export function SpreadsheetLab({
+  module,
+  isCompleted,
+  onModulePassed,
+  onOpenGuide,
+  isExamMode = false,
+}: SpreadsheetLabProps) {
   const sessionRef = useRef<SheetEngineSession | null>(null);
   const [engineError, setEngineError] = useState<string | null>(null);
   const [renderVersion, setRenderVersion] = useState(0);
   const [scrollTop, setScrollTop] = useState(0);
+  const [viewportHeight, setViewportHeight] = useState(540);
 
   const getInitialActiveCoord = (mod: LessonModule) => {
     const firstRange = mod.editableRanges[0];
@@ -56,7 +65,18 @@ export function SpreadsheetLab({ module, isCompleted, onModulePassed }: Spreadsh
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const inlineInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Initialize / rebuild HyperFormula session when module changes
+  useEffect(() => {
+    const el = scrollContainerRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const measure = () => {
+      if (el.clientHeight > 120) setViewportHeight(el.clientHeight);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   useEffect(() => {
     try {
       sessionRef.current?.destroy();
@@ -76,7 +96,7 @@ export function SpreadsheetLab({ module, isCompleted, onModulePassed }: Spreadsh
       if (scrollContainerRef.current) scrollContainerRef.current.scrollTop = 0;
       setDraftValue(nextSession.getRawInput(startCoord.row, startCoord.col));
       setStatusNotice(
-        `Dataset ${module.rowCount.toLocaleString('id-ID')} baris dimuat dalam ${nextSession.initTimeMs}ms.`,
+        `Sheet: ${module.sheetName} · Dimuat dalam ${nextSession.initTimeMs}ms (${module.rowCount.toLocaleString('id-ID')} baris).`,
       );
       setRenderVersion((v) => v + 1);
     } catch (err) {
@@ -90,7 +110,7 @@ export function SpreadsheetLab({ module, isCompleted, onModulePassed }: Spreadsh
   }, [module]);
 
   const session = sessionRef.current;
-  const totalDataRows = Math.max(0, module.initialData.length - 1); // exclude frozen row 0
+  const totalDataRows = Math.max(0, module.initialData.length - 1);
   const numCols = module.initialData[0]?.length ?? 0;
 
   const activeAddress = coordToAddress(activeCoord.row, activeCoord.col);
@@ -101,7 +121,6 @@ export function SpreadsheetLab({ module, isCompleted, onModulePassed }: Spreadsh
     [session, activeCoord.row, activeCoord.col, renderVersion],
   );
 
-  // Check if active cell belongs to a fillable range (e.g. C2 in C2:C901)
   const activeEditableRange = useMemo(
     () =>
       module.editableRanges.find(
@@ -125,14 +144,13 @@ export function SpreadsheetLab({ module, isCompleted, onModulePassed }: Spreadsh
     }
   }, [editingCoord]);
 
-  // Compute virtualized data row slice (indices inside initialData: 1 .. initialData.length - 1)
   const startDataIdx = Math.max(0, Math.floor(scrollTop / ROW_HEIGHT) - OVERSCAN);
-  const visibleCount = Math.ceil(VIEWPORT_HEIGHT / ROW_HEIGHT) + OVERSCAN * 2;
+  const visibleCount = Math.ceil(viewportHeight / ROW_HEIGHT) + OVERSCAN * 2;
   const endDataIdx = Math.min(totalDataRows, startDataIdx + visibleCount);
 
   const visibleRowNumbers: number[] = [];
   for (let i = startDataIdx; i < endDataIdx; i++) {
-    visibleRowNumbers.push(i + 1); // 0-based index in initialData (row 1 = sheet Row 2)
+    visibleRowNumbers.push(i + 1);
   }
   const topSpacerHeight = startDataIdx * ROW_HEIGHT;
   const bottomSpacerHeight = Math.max(0, (totalDataRows - endDataIdx) * ROW_HEIGHT);
@@ -143,7 +161,7 @@ export function SpreadsheetLab({ module, isCompleted, onModulePassed }: Spreadsh
   );
   const lastVisibleSheetRow = Math.min(
     module.initialData.length,
-    firstVisibleSheetRow + Math.floor(VIEWPORT_HEIGHT / ROW_HEIGHT) - 1,
+    firstVisibleSheetRow + Math.max(1, Math.floor(viewportHeight / ROW_HEIGHT) - 2),
   );
 
   const jumpToSheetRow = (sheetRowOneBased: number, targetCol?: number) => {
@@ -161,7 +179,7 @@ export function SpreadsheetLab({ module, isCompleted, onModulePassed }: Spreadsh
     if (!session) return;
     const addr = coordToAddress(row, col);
     if (!isCellEditableInModule(module, row, col)) {
-      setStatusNotice(`Cell ${addr} adalah data referensi (terkunci). Edit cell target berwarna hijau.`);
+      setStatusNotice(`Cell ${addr} adalah data referensi (terkunci). Edit cell target hijau.`);
       return;
     }
     session.setCell(row, col, value);
@@ -187,7 +205,7 @@ export function SpreadsheetLab({ module, isCompleted, onModulePassed }: Spreadsh
     setEditingCoord(null);
     setRenderVersion((v) => v + 1);
     setStatusNotice(
-      `Fill Down selesai: ${countFilled.toLocaleString('id-ID')} baris (${activeAddress}:${coordToAddress(activeEditableRange.endRow, activeCoord.col)}) dihitung dalam ${ms}ms.`,
+      `Fill Down selesai: ${countFilled.toLocaleString('id-ID')} baris (${activeAddress}:${coordToAddress(activeEditableRange.endRow, activeCoord.col)}) dalam ${ms}ms.`,
     );
   };
 
@@ -222,7 +240,7 @@ export function SpreadsheetLab({ module, isCompleted, onModulePassed }: Spreadsh
       handleSelectCell(nextR, col);
       if (scrollContainerRef.current) {
         const rowTop = (nextR - 1) * ROW_HEIGHT;
-        if (rowTop + ROW_HEIGHT > scrollContainerRef.current.scrollTop + VIEWPORT_HEIGHT - 44) {
+        if (rowTop + ROW_HEIGHT > scrollContainerRef.current.scrollTop + viewportHeight - 40) {
           scrollContainerRef.current.scrollTop += ROW_HEIGHT;
         }
       }
@@ -281,7 +299,7 @@ export function SpreadsheetLab({ module, isCompleted, onModulePassed }: Spreadsh
     setEditingCoord(null);
     setRenderVersion((v) => v + 1);
     setStatusNotice(
-      `Kunci contoh diisi & di-Fill Down ke ${module.rowCount.toLocaleString('id-ID')} baris (${Math.round(totalMs)}ms). Klik "Cek Semua Baris" untuk verifikasi.`,
+      `Kunci contoh diterapkan ke ${module.rowCount.toLocaleString('id-ID')} baris (${Math.round(totalMs)}ms). Klik "Cek Semua Baris" untuk verifikasi.`,
     );
   };
 
@@ -309,9 +327,7 @@ export function SpreadsheetLab({ module, isCompleted, onModulePassed }: Spreadsh
   const handleDownloadXlsx = () => {
     if (!session) return;
     session.exportToXlsx(module.sheetName, `Offsheet_${module.sheetName}.xlsx`);
-    setStatusNotice(
-      `File Offsheet_${module.sheetName}.xlsx (${module.rowCount.toLocaleString('id-ID')} baris + rumus dinamis) siap dibuka di Excel.`,
-    );
+    setStatusNotice(`File Offsheet_${module.sheetName}.xlsx (${module.rowCount} baris) diekspor.`);
   };
 
   const currentHintPlaceholder = useMemo(() => {
@@ -325,84 +341,100 @@ export function SpreadsheetLab({ module, isCompleted, onModulePassed }: Spreadsh
     return '=VLOOKUP(...)';
   }, [module.tasks, activeCoord.col, activeAddress]);
 
+  const orderLabel = String(module.order).padStart(2, '0');
+  const taskSummaries = useMemo(
+    () => (session ? session.evaluateTasks(module.tasks).summaries : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [session, module.tasks, renderVersion],
+  );
+  const completedTaskCount = taskSummaries.filter((s) => s.allPassed).length;
+
   return (
-    <div className="space-y-8">
-      {/* Studio Context & Action Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-        <div className="space-y-2.5 max-w-2xl">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="font-mono-excel text-xs font-semibold text-[var(--accent-amber)] uppercase tracking-wider">
-              MODUL {String(module.order).padStart(2, '0')} / {module.category}
+    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_288px] lg:h-full bg-[var(--bg-surface)]">
+      {/* Center Sheet Canvas */}
+      <div className="flex flex-col min-w-0 lg:h-full">
+        {/* Compact 44px Toolbar */}
+        <div className="min-h-[44px] px-3.5 py-1.5 border-b hairline bg-[var(--bg-canvas)] flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <h1 className="text-[13.5px] font-semibold text-[var(--text-primary)] truncate">
+              {orderLabel}. {module.title}
+            </h1>
+            <span className="hidden sm:inline-block font-mono-excel text-[11px] px-1.5 py-0.5 rounded border hairline bg-[var(--bg-surface)] text-[var(--text-muted)] shrink-0">
+              {module.sheetName}.xlsx
             </span>
-            <span className="font-mono-excel text-xs px-2 py-0.5 rounded bg-[var(--tone-2)] text-[var(--text-secondary)]">
-              {module.rowCount.toLocaleString('id-ID')} baris
-            </span>
-            {module.formulasCovered.map((fn) => (
-              <span
-                key={fn}
-                className="font-mono-excel text-[11px] font-medium px-2 py-0.5 rounded bg-[var(--bg-cell-target)] text-[var(--brand-primary)]"
+            {onOpenGuide && (
+              <button
+                type="button"
+                onClick={onOpenGuide}
+                className="inline-flex items-center gap-0.5 text-xs font-medium text-[var(--brand-primary)] hover:underline shrink-0"
               >
-                {fn}
-              </span>
-            ))}
-            {isCompleted && (
-              <span className="inline-flex items-center gap-1 font-mono-excel text-xs font-semibold text-[var(--brand-primary)]">
-                <CheckCircle size={14} weight="fill" aria-hidden="true" />
-                <span>Lulus</span>
-              </span>
+                <span>Baca Materi</span>
+                <ArrowUpRight size={12} weight="bold" aria-hidden="true" />
+              </button>
             )}
           </div>
-          <h3 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--text-primary)]">
-            <span className="text-[var(--text-muted)] font-normal mr-2">
-              {String(module.order).padStart(2, '0')}.
-            </span>
-            {module.title}
-          </h3>
-          <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
-            {module.corporateContext}
-          </p>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={handleResetSheet}
-            className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium border hairline rounded-md bg-[var(--tone-1)] text-[var(--text-primary)] hover:bg-[var(--tone-2)] transition-colors"
-          >
-            <ArrowCounterClockwise size={15} weight="bold" aria-hidden="true" />
-            <span>Reset</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleDownloadXlsx}
-            className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium border hairline rounded-md bg-[var(--tone-1)] text-[var(--text-primary)] hover:bg-[var(--tone-2)] transition-colors"
-          >
-            <DownloadSimple size={15} weight="bold" aria-hidden="true" />
-            <span>Download .xlsx</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleCheckAllRows}
-            className="btn-tactile min-h-[44px] inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold rounded-md bg-[var(--brand-primary)] text-[var(--on-brand-primary)] hover:bg-[var(--brand-primary-hover)]"
-          >
-            <Check size={15} weight="bold" aria-hidden="true" />
-            <span>Cek Semua Baris</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Unified Studio IDE Surface */}
-      <div className="border hairline rounded-xl bg-[var(--tone-1)] overflow-hidden studio-shell">
-        {/* Authentic Excel Formula Bar + Fill Down Action */}
-        <div className="flex flex-wrap lg:flex-nowrap items-center gap-2 px-3 py-2.5 border-b hairline bg-[var(--tone-2)]">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 min-w-0 max-w-full">
             <div
-              className="min-w-[60px] h-[38px] px-2.5 flex items-center justify-center font-mono-excel text-xs font-semibold border hairline rounded-sm bg-[var(--bg-surface)] text-[var(--text-primary)]"
+              className="hidden md:inline-flex items-center border hairline rounded-[5px] bg-[var(--tone-3)]/70 p-0.5 font-mono-excel text-[11px]"
+              role="group"
+              aria-label="Lompat cepat baris"
+            >
+              {[
+                { label: 'Baris 2', row: 2 },
+                { label: '500', row: 500 },
+                { label: String(module.initialData.length), row: module.initialData.length },
+              ].map((jmp) => (
+                <button
+                  key={jmp.row}
+                  type="button"
+                  onClick={() => jumpToSheetRow(jmp.row)}
+                  className="px-2 py-0.5 rounded-[3px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)] transition-colors"
+                >
+                  {jmp.label}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={handleResetSheet}
+              className="active:scale-[0.98] transition-transform h-[30px] inline-flex items-center gap-1 px-2.5 text-xs font-medium rounded-[5px] border hairline bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--tone-2)]"
+            >
+              <ArrowCounterClockwise size={13} weight="bold" aria-hidden="true" />
+              <span>Reset</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleDownloadXlsx}
+              className="active:scale-[0.98] transition-transform h-[30px] inline-flex items-center gap-1 px-2.5 text-xs font-medium rounded-[5px] border hairline bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--tone-2)]"
+            >
+              <DownloadSimple size={13} weight="bold" aria-hidden="true" />
+              <span>Export .xlsx</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleCheckAllRows}
+              className="active:scale-[0.98] transition-transform h-[30px] inline-flex items-center gap-1 px-3 text-xs font-semibold rounded-[5px] bg-[var(--brand-primary)] text-[var(--on-brand-primary)] hover:bg-[var(--brand-primary-hover)]"
+            >
+              <Check size={13} weight="bold" aria-hidden="true" />
+              <span>Cek Semua Baris</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Formula Bar */}
+        <div className="min-h-[38px] px-3.5 py-1.5 border-b hairline bg-[var(--bg-surface)] flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            <div
+              className="min-w-[54px] h-[26px] px-2 flex items-center justify-center font-mono-excel text-[11.5px] font-semibold border hairline rounded-[4px] bg-[var(--tone-2)] text-[var(--text-primary)]"
               aria-label={`Cell aktif ${activeAddress}`}
             >
               {activeAddress}
             </div>
-            <span className="font-mono-excel italic text-sm font-semibold text-[var(--accent-amber)] select-none px-1">
+            <span className="font-mono-excel italic text-xs font-semibold text-[var(--accent-amber)] select-none">
               fx
             </span>
           </div>
@@ -434,37 +466,75 @@ export function SpreadsheetLab({ module, isCompleted, onModulePassed }: Spreadsh
             placeholder={
               activeEditable
                 ? `Ketik rumus (misal ${currentHintPlaceholder}) lalu Enter`
-                : 'Cell referensi terkunci (klik cell target berwarna hijau)'
+                : 'Cell referensi terkunci (klik cell target hijau)'
             }
-            className="flex-1 min-w-[220px] min-h-[38px] px-3 py-1.5 font-mono-excel text-base sm:text-sm border hairline rounded-sm bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] disabled:opacity-70"
+            className="flex-1 min-w-[180px] h-[28px] px-2.5 font-mono-excel text-xs border hairline rounded-[4px] bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] disabled:opacity-70 focus:border-[var(--brand-primary)] focus:outline-none"
           />
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 shrink-0">
             {activeEditableRange && (
               <button
                 type="button"
                 onClick={handleFillDownActiveColumn}
-                className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-sm border border-[var(--brand-primary)]/40 bg-[var(--bg-cell-target)] text-[var(--brand-primary)] hover:bg-[var(--bg-cell-active)] transition-colors whitespace-nowrap"
+                className="h-[28px] inline-flex items-center gap-1 px-2.5 text-[11px] font-mono-excel font-semibold rounded-[4px] border border-[var(--brand-primary)]/40 bg-[var(--bg-cell-target)] text-[var(--brand-primary)] hover:bg-[var(--bg-cell-active)] transition-colors whitespace-nowrap"
               >
-                <ArrowDown size={14} weight="bold" aria-hidden="true" />
+                <ArrowDown size={12} weight="bold" aria-hidden="true" />
                 <span>
-                  Fill Down ({activeAddress} &rarr;{' '}
-                  {coordToAddress(activeEditableRange.endRow, activeEditableRange.col)})
+                  Fill Down ({activeAddress}:{coordToAddress(activeEditableRange.endRow, activeEditableRange.col)})
                 </span>
               </button>
             )}
 
-            <button
-              type="button"
-              onClick={handleFillSampleSolution}
-              className="min-h-[38px] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)] rounded-sm transition-colors whitespace-nowrap"
-            >
-              Isi Kunci Contoh
-            </button>
+            {!isExamMode && (
+              <button
+                type="button"
+                onClick={handleFillSampleSolution}
+                className="h-[28px] px-2.5 text-[11.5px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--tone-2)] rounded-[4px] transition-colors whitespace-nowrap"
+              >
+                Isi Kunci Contoh
+              </button>
+            )}
           </div>
         </div>
 
-        {/* Engine Error State (R-27) */}
+        {/* Inline Verification Result Strip */}
+        {evalReport && (
+          <div
+            role="status"
+            aria-live="polite"
+            className={`px-3.5 py-2 border-b hairline text-xs flex items-start gap-2.5 shrink-0 ${
+              evalReport.allPassed
+                ? 'bg-[var(--bg-cell-target)] text-[var(--brand-primary)]'
+                : 'bg-[var(--danger-soft)] text-[var(--danger)]'
+            }`}
+          >
+            {evalReport.allPassed ? (
+              <CheckCircle size={16} weight="fill" className="shrink-0 mt-0.5" aria-hidden="true" />
+            ) : (
+              <WarningCircle size={16} weight="fill" className="shrink-0 mt-0.5" aria-hidden="true" />
+            )}
+            <div className="flex-1">
+              <p className="font-semibold text-[var(--text-primary)]">
+                {evalReport.allPassed
+                  ? `Mantap! Seluruh ${module.rowCount.toLocaleString('id-ID')} baris & metrik pada Modul ${orderLabel} lulus verifikasi rumus.`
+                  : 'Masih ada baris atau sel yang belum tepat:'}
+              </p>
+              {!evalReport.allPassed && (
+                <ul className="mt-1 space-y-0.5 font-mono-excel text-[11px]">
+                  {evalReport.summaries
+                    .filter((s) => !s.allPassed && s.firstFailureReason)
+                    .map((s) => (
+                      <li key={s.taskId}>
+                        - [{s.passedCount.toLocaleString('id-ID')}/{s.totalCount.toLocaleString('id-ID')}] {s.firstFailureReason}
+                      </li>
+                    ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Engine Error State or Virtualized Grid */}
         {engineError || !session ? (
           <div className="p-6 bg-[var(--danger-soft)] text-[var(--danger)] text-sm flex items-start gap-3">
             <WarningCircle size={20} weight="bold" className="shrink-0 mt-0.5" aria-hidden="true" />
@@ -474,7 +544,7 @@ export function SpreadsheetLab({ module, isCompleted, onModulePassed }: Spreadsh
               <button
                 type="button"
                 onClick={handleResetSheet}
-                className="mt-3 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-sm bg-[var(--bg-surface)] text-[var(--text-primary)] border hairline"
+                className="mt-3 min-h-[36px] px-3 py-1.5 text-xs font-semibold rounded border hairline bg-[var(--bg-surface)] text-[var(--text-primary)]"
               >
                 Muat Ulang Lembar Kerja
               </button>
@@ -484,35 +554,36 @@ export function SpreadsheetLab({ module, isCompleted, onModulePassed }: Spreadsh
           <div
             ref={scrollContainerRef}
             onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
-            style={{ height: `${VIEWPORT_HEIGHT}px` }}
-            className="overflow-auto thin-scroll relative"
+            className="flex-1 h-[440px] lg:h-auto overflow-auto thin-scroll relative bg-[var(--bg-surface)]"
           >
             <table
               role="grid"
               aria-rowcount={module.initialData.length}
               aria-label={`Lembar kerja ${module.sheetName} (${module.rowCount} baris)`}
-              className="w-full border-collapse text-xs sm:text-sm"
+              className="w-full border-collapse text-[12.25px]"
             >
-              {/* Sticky Excel Column Headers + Frozen Row 1 */}
               <thead className="sticky top-0 z-20">
-                <tr className="bg-[var(--bg-grid-header)] border-b hairline h-[34px]">
+                <tr className="bg-[var(--tone-2)] border-b hairline h-[26px]">
                   <th
                     scope="col"
-                    className="w-14 min-w-[56px] px-2 text-center font-mono-excel text-[11px] font-semibold text-[var(--text-muted)] border-r hairline"
+                    className="w-10 min-w-[40px] px-1 text-center font-mono-excel text-[11px] font-semibold text-[var(--text-muted)] border-r hairline"
                   >
                     #
                   </th>
                   {Array.from({ length: numCols }).map((_, cIdx) => {
                     const colLetter = colIndexToLetter(cIdx);
                     const width = module.columnWidths?.[cIdx] ?? 120;
+                    const isNarrowSep = width <= 32;
                     return (
                       <th
                         key={colLetter}
                         scope="col"
-                        style={{ minWidth: `${width}px` }}
-                        className={`px-3 text-center font-mono-excel text-[11px] font-semibold border-r hairline last:border-r-0 ${
+                        style={{ minWidth: `${width}px`, width: isNarrowSep ? `${width}px` : undefined }}
+                        className={`text-center font-mono-excel text-[11px] font-semibold border-r hairline last:border-r-0 ${
+                          isNarrowSep ? 'px-0' : 'px-2.5'
+                        } ${
                           activeCoord.col === cIdx
-                            ? 'bg-[var(--bg-subtle)] text-[var(--brand-primary)]'
+                            ? 'bg-[var(--bg-cell-target)] text-[var(--brand-primary)]'
                             : 'text-[var(--text-muted)]'
                         }`}
                       >
@@ -521,10 +592,10 @@ export function SpreadsheetLab({ module, isCompleted, onModulePassed }: Spreadsh
                     );
                   })}
                 </tr>
-                <tr className="bg-[var(--bg-subtle)] border-b hairline h-[38px]">
+                <tr className="bg-[var(--bg-subtle)] border-b hairline h-[32px]">
                   <th
                     scope="row"
-                    className="px-2 text-center font-mono-excel text-[11px] font-semibold text-[var(--text-muted)] border-r hairline bg-[var(--bg-grid-header)]"
+                    className="px-1 text-center font-mono-excel text-[11px] font-semibold text-[var(--text-muted)] border-r hairline bg-[var(--tone-2)]"
                   >
                     1
                   </th>
@@ -532,7 +603,7 @@ export function SpreadsheetLab({ module, isCompleted, onModulePassed }: Spreadsh
                     <th
                       key={cIdx}
                       scope="col"
-                      className="px-3 text-left text-xs font-semibold text-[var(--text-primary)] border-r hairline last:border-r-0 whitespace-nowrap"
+                      className="px-2.5 text-left text-xs font-semibold text-[var(--text-primary)] border-r hairline last:border-r-0 whitespace-nowrap"
                     >
                       {String(headerCell ?? '')}
                     </th>
@@ -556,9 +627,9 @@ export function SpreadsheetLab({ module, isCompleted, onModulePassed }: Spreadsh
                   >
                     <th
                       scope="row"
-                      className={`px-2 text-center font-mono-excel text-[11px] font-semibold border-r hairline bg-[var(--bg-grid-header)] ${
+                      className={`px-1 text-center font-mono-excel text-[11px] font-semibold border-r hairline bg-[var(--tone-2)] ${
                         activeCoord.row === rIdx
-                          ? 'bg-[var(--bg-subtle)] text-[var(--brand-primary)]'
+                          ? 'bg-[var(--bg-cell-target)] text-[var(--brand-primary)]'
                           : 'text-[var(--text-muted)]'
                       }`}
                     >
@@ -626,17 +697,17 @@ export function SpreadsheetLab({ module, isCompleted, onModulePassed }: Spreadsh
                                 commitCellValue(rIdx, cIdx, draftValue);
                                 setEditingCoord(null);
                               }}
-                              className="w-full h-[39px] px-3 font-mono-excel text-base sm:text-sm bg-[var(--bg-surface)] text-[var(--text-primary)] outline-none"
+                              className="w-full h-[33px] px-2.5 font-mono-excel text-xs bg-[var(--bg-surface)] text-[var(--text-primary)] outline-none"
                             />
                           ) : (
                             <div
-                              className={`h-[39px] px-3 flex items-center justify-between gap-2 ${alignClass} ${
+                              className={`h-[33px] px-2.5 flex items-center justify-between gap-2 ${alignClass} ${
                                 snap.isError
                                   ? 'text-[var(--danger)] font-mono-excel font-semibold'
                                   : styleHint?.format === 'currency' ||
                                       styleHint?.format === 'number' ||
                                       styleHint?.format === 'percent'
-                                    ? 'tabular-nums font-mono-excel text-xs'
+                                    ? 'tabular-nums font-mono-excel text-[11.75px]'
                                     : ''
                               } ${styleHint?.bold ? 'font-semibold' : ''}`}
                             >
@@ -646,7 +717,6 @@ export function SpreadsheetLab({ module, isCompleted, onModulePassed }: Spreadsh
                             </div>
                           )}
 
-                          {/* Authentic Excel Fill Handle for 1-click Fill Down */}
                           {showFillHandle && (
                             <button
                               type="button"
@@ -656,7 +726,7 @@ export function SpreadsheetLab({ module, isCompleted, onModulePassed }: Spreadsh
                               }}
                               title="Klik untuk Fill Down rumus ke seluruh baris bawah"
                               aria-label={`Fill Down rumus dari ${addr} ke seluruh kolom`}
-                              className="absolute right-0 bottom-0 w-2.5 h-2.5 bg-[var(--brand-primary)] border border-[var(--bg-surface)] z-20"
+                              className="absolute right-0 bottom-0 w-2 h-2 bg-[var(--brand-primary)] border border-[var(--bg-surface)] z-20"
                             />
                           )}
                         </td>
@@ -675,229 +745,146 @@ export function SpreadsheetLab({ module, isCompleted, onModulePassed }: Spreadsh
           </div>
         )}
 
-        {/* Virtualized Viewport Footer with Quick Row Jumpers */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 border-t hairline bg-[var(--bg-subtle)] text-xs text-[var(--text-secondary)]">
+        {/* 28px Sheet Status Bar */}
+        <div className="min-h-[28px] px-3.5 py-1 border-t hairline bg-[var(--tone-2)] font-mono-excel text-[11px] text-[var(--text-muted)] flex flex-wrap items-center justify-between gap-2 shrink-0">
           <span className="truncate max-w-xl">
             {statusNotice ||
-              'Ketik rumus di baris 2, lalu tekan Fill Down (atau klik pojok kanan-bawah sel aktif) untuk menyalin ke seluruh baris.'}
+              `Sheet: ${module.sheetName} · Baris ${firstVisibleSheetRow}-${lastVisibleSheetRow} dari ${module.initialData.length}`}
           </span>
-
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <span className="font-mono-excel tabular-nums text-[11px] text-[var(--text-muted)] mr-1">
-              Baris {firstVisibleSheetRow}-{lastVisibleSheetRow} dari {module.initialData.length}
-            </span>
-            {[
-              { label: 'Baris 2', row: 2 },
-              { label: 'Baris 250', row: 250 },
-              { label: 'Baris 500', row: 500 },
-              { label: `Baris ${module.initialData.length}`, row: module.initialData.length },
-            ].map((jmp) => (
-              <button
-                key={jmp.row}
-                type="button"
-                onClick={() => jumpToSheetRow(jmp.row)}
-                className="min-h-[30px] px-2 py-0.5 font-mono-excel text-[11px] border hairline rounded-sm bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-canvas)] transition-colors"
-              >
-                {jmp.label}
-              </button>
-            ))}
-          </div>
+          <span className="tabular-nums shrink-0">
+            Baris {firstVisibleSheetRow}-{lastVisibleSheetRow} / {module.initialData.length} · ; atau , didukung
+          </span>
         </div>
       </div>
 
-      {/* Verification Status Banner */}
-      {evalReport && (
-        <div
-          role="status"
-          aria-live="polite"
-          className={`border-y py-4 px-2 ${
-            evalReport.allPassed
-              ? 'border-[var(--brand-primary)] text-[var(--text-primary)]'
-              : 'border-[var(--danger)] text-[var(--text-primary)]'
-          }`}
-        >
-          <div className="flex items-start gap-3">
-            {evalReport.allPassed ? (
-              <CheckCircle size={20} weight="fill" className="text-[var(--brand-primary)] shrink-0 mt-0.5" aria-hidden="true" />
-            ) : (
-              <WarningCircle size={20} weight="fill" className="text-[var(--danger)] shrink-0 mt-0.5" aria-hidden="true" />
-            )}
-            <div className="flex-1">
-              <p className="text-sm font-semibold">
-                {evalReport.allPassed
-                  ? `Mantap! Seluruh ${module.rowCount.toLocaleString('id-ID')} baris & metrik pada Modul ${String(module.order).padStart(2, '0')} lulus verifikasi rumus.`
-                  : 'Masih ada baris atau sel yang belum tepat. Cek ringkasan diagnostik di bawah:'}
-              </p>
-              {!evalReport.allPassed && (
-                <ul className="mt-2 space-y-1 text-xs font-mono-excel text-[var(--danger)]">
-                  {evalReport.summaries
-                    .filter((s) => !s.allPassed && s.firstFailureReason)
-                    .map((s) => (
-                      <li key={s.taskId}>
-                        - [{s.passedCount.toLocaleString('id-ID')}/{s.totalCount.toLocaleString('id-ID')}] {s.firstFailureReason}
-                      </li>
-                    ))}
-                </ul>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Integrated Workbench Split Below Sheet */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 pt-4">
-        <div className="lg:col-span-7">
-          <div className="flex items-baseline justify-between pb-3 border-b hairline">
-            <h4 className="font-display text-2xl font-semibold text-[var(--text-primary)]">
-              Daftar Tugas Praktik
-            </h4>
-            <span className="font-mono-excel text-xs text-[var(--text-muted)]">
-              {module.rowCount.toLocaleString('id-ID')} baris target
+      {/* Right 288px Task Inspector */}
+      <aside
+        aria-label="Checklist Tugas dan Sintaks"
+        className="bg-[var(--bg-canvas)] border-t lg:border-t-0 lg:border-l hairline p-4 flex flex-col gap-4 lg:h-full lg:overflow-y-auto thin-scroll"
+      >
+        <div className="pb-3 border-b hairline">
+          <div className="flex items-center justify-between gap-2 mb-1">
+            <span className="font-mono-excel text-[10.5px] font-semibold uppercase tracking-wider text-[var(--brand-primary)]">
+              Tugas Modul {orderLabel} · {completedTaskCount}/{module.tasks.length} Selesai
             </span>
+            {isCompleted && (
+              <span className="font-mono-excel text-[10.5px] font-semibold px-1.5 py-0.5 rounded bg-[var(--bg-cell-target)] text-[var(--brand-primary)]">
+                Lulus
+              </span>
+            )}
           </div>
-          <div className="divide-y hairline">
-            {module.tasks.map((task, idx) => {
-              const revealedCount = hintLevel[task.id] ?? 0;
-              const liveSummary = session ? session.evaluateTasks([task]).summaries[0] : null;
-              const passedCount = liveSummary?.passedCount ?? 0;
-              const totalCount =
-                liveSummary?.totalCount ??
-                (task.rangeCheck
-                  ? task.rangeCheck.endRow - task.rangeCheck.startRow + 1
-                  : task.cellChecks?.length ?? 0);
-              const pct = totalCount > 0 ? Math.round((passedCount / totalCount) * 100) : 0;
+          <h2 className="text-sm font-semibold text-[var(--text-primary)] mb-1">
+            Konteks Kasus Kantor
+          </h2>
+          <p className="text-[12.25px] text-[var(--text-secondary)] leading-relaxed">
+            {module.corporateContext}
+          </p>
+        </div>
 
-              const focusRow = task.rangeCheck
-                ? task.rangeCheck.startRow + 1
-                : (task.cellChecks?.[0]?.row ?? 1) + 1;
-              const focusCol = task.rangeCheck
-                ? task.rangeCheck.col
-                : task.cellChecks?.[0]?.col ?? 0;
-              const focusAddr = coordToAddress(focusRow - 1, focusCol);
+        <div className="divide-y hairline">
+          {module.tasks.map((task, idx) => {
+            const revealedCount = hintLevel[task.id] ?? 0;
+            const summary = taskSummaries[idx];
+            const passedCount = summary?.passedCount ?? 0;
+            const totalCount =
+              summary?.totalCount ??
+              (task.rangeCheck
+                ? task.rangeCheck.endRow - task.rangeCheck.startRow + 1
+                : task.cellChecks?.length ?? 0);
+            const taskPassed = totalCount > 0 && passedCount === totalCount;
 
-              return (
-                <section
-                  key={task.id}
-                  aria-labelledby={`task-title-${task.id}`}
-                  className="py-6 space-y-3"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono-excel text-xs font-semibold uppercase tracking-wider text-[var(--accent-amber)]">
-                      Tugas 0{idx + 1}
-                    </span>
-                    <span
-                      className={`font-mono-excel tabular-nums text-xs font-semibold ${
-                        passedCount === totalCount && totalCount > 0
-                          ? 'text-[var(--brand-primary)]'
-                          : 'text-[var(--text-secondary)]'
-                      }`}
-                    >
-                      {passedCount.toLocaleString('id-ID')} / {totalCount.toLocaleString('id-ID')} ({pct}%)
-                    </span>
-                  </div>
+            const focusRow = task.rangeCheck
+              ? task.rangeCheck.startRow + 1
+              : (task.cellChecks?.[0]?.row ?? 1) + 1;
+            const focusCol = task.rangeCheck
+              ? task.rangeCheck.col
+              : task.cellChecks?.[0]?.col ?? 0;
+            const focusAddr = coordToAddress(focusRow - 1, focusCol);
+            const targetTag = task.rangeCheck
+              ? task.rangeCheck.labelRange
+              : task.cellChecks?.map((c) => c.address).join(', ') ?? focusAddr;
 
-                  {/* Thin real progress track */}
-                  <div className="w-full h-1.5 bg-[var(--tone-2)] overflow-hidden rounded-full">
-                    <div
-                      className="w-full h-full origin-left bg-[var(--brand-primary)] transition-transform duration-200 ease-[var(--ease-out)]"
-                      style={{ transform: `scaleX(${pct / 100})` }}
-                    />
-                  </div>
-
-                  <h5
-                    id={`task-title-${task.id}`}
-                    className="text-lg font-semibold text-[var(--text-primary)] tracking-tight"
+            return (
+              <section key={task.id} aria-labelledby={`task-title-${task.id}`} className="py-3 first:pt-0 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono-excel text-[11px] font-semibold text-[var(--accent-amber)]">
+                    {targetTag}
+                  </span>
+                  <span
+                    className={`font-mono-excel tabular-nums text-[10.5px] font-semibold px-1.5 py-0.5 rounded ${
+                      taskPassed
+                        ? 'bg-[var(--bg-cell-target)] text-[var(--brand-primary)]'
+                        : 'bg-[var(--tone-3)] text-[var(--text-muted)]'
+                    }`}
                   >
-                    {task.title}
-                  </h5>
+                    {taskPassed
+                      ? `${passedCount}/${totalCount} OK`
+                      : `${passedCount.toLocaleString('id-ID')}/${totalCount.toLocaleString('id-ID')}`}
+                  </span>
+                </div>
 
-                  <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-                    {task.instruction}
-                  </p>
+                <h3 id={`task-title-${task.id}`} className="text-[12.75px] font-semibold text-[var(--text-primary)]">
+                  {idx + 1}. {task.title}
+                </h3>
 
-                  {revealedCount > 0 && (
-                    <div className="space-y-1.5 pt-1">
-                      {task.hints.slice(0, revealedCount).map((hint, hIdx) => (
-                        <p
-                          key={hIdx}
-                          className="px-3.5 py-2.5 rounded-lg bg-[var(--accent-amber-soft)] text-[var(--on-accent-soft)] text-xs font-mono-excel"
-                        >
-                          Hint {hIdx + 1}: {hint}
-                        </p>
-                      ))}
-                    </div>
-                  )}
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                  {task.instruction}
+                </p>
 
-                  <div className="flex flex-wrap items-center gap-3 pt-1">
+                {revealedCount > 0 && (
+                  <div className="space-y-1">
+                    {task.hints.slice(0, revealedCount).map((hint, hIdx) => (
+                      <p
+                        key={hIdx}
+                        className="px-2.5 py-1.5 rounded bg-[var(--accent-amber-soft)] text-[var(--on-accent-soft)] font-mono-excel text-[11px] leading-snug"
+                      >
+                        {hint}
+                      </p>
+                    ))}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center gap-3 pt-0.5">
+                  <button
+                    type="button"
+                    onClick={() => jumpToSheetRow(focusRow, focusCol)}
+                    className="text-[11.5px] font-semibold text-[var(--brand-primary)] hover:underline"
+                  >
+                    Fokus ke {focusAddr}
+                  </button>
+
+                  {revealedCount < task.hints.length && (
                     <button
                       type="button"
-                      onClick={() => jumpToSheetRow(focusRow, focusCol)}
-                      className="min-h-[44px] px-3.5 py-2 text-xs font-medium border hairline rounded-md bg-[var(--tone-1)] text-[var(--text-primary)] hover:bg-[var(--tone-2)] transition-colors"
+                      onClick={() =>
+                        setHintLevel((prev) => ({
+                          ...prev,
+                          [task.id]: Math.min(task.hints.length, (prev[task.id] ?? 0) + 1),
+                        }))
+                      }
+                      className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[var(--accent-amber)] hover:underline"
                     >
-                      Fokus ke {focusAddr}
+                      <Lightbulb size={12} weight="bold" aria-hidden="true" />
+                      <span>Buka Hint ({revealedCount}/{task.hints.length})</span>
                     </button>
-
-                    {revealedCount < task.hints.length && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setHintLevel((prev) => ({
-                            ...prev,
-                            [task.id]: Math.min(task.hints.length, (prev[task.id] ?? 0) + 1),
-                          }))
-                        }
-                        className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[var(--accent-amber)] hover:bg-[var(--accent-amber-soft)] rounded-md transition-colors"
-                      >
-                        <Lightbulb size={15} weight="bold" aria-hidden="true" />
-                        <span>Buka Hint ({revealedCount}/{task.hints.length})</span>
-                      </button>
-                    )}
-                  </div>
-                </section>
-              );
-            })}
-          </div>
+                  )}
+                </div>
+              </section>
+            );
+          })}
         </div>
 
-        {/* Right: Soft Tonal Syntax & Office Trap Panel */}
-        <aside
-          aria-label="Panduan Sintaks dan Jebakan Kantor"
-          className="lg:col-span-5"
-        >
-          <div className="rounded-xl border hairline bg-[var(--tone-2)]/75 p-6 space-y-5">
-            <div className="flex items-baseline justify-between gap-2 pb-3 border-b hairline">
-              <h4 className="font-display text-2xl font-semibold text-[var(--text-primary)]">
-                Anatomi Sintaks
-              </h4>
-              <span className="font-mono-excel text-[11px] text-[var(--text-muted)]">
-                {module.formulasCovered.join(' · ')}
-              </span>
-            </div>
-
-            <div className="font-mono-excel text-xs sm:text-sm p-3.5 rounded-lg border hairline bg-[var(--tone-1)] text-[var(--brand-primary)] overflow-x-auto">
-              {module.syntaxGuide.signature}
-            </div>
-
-            <dl className="space-y-3 text-sm">
-              {module.syntaxGuide.arguments.map((arg) => (
-                <div key={arg.name} className="pb-2.5 border-b hairline last:border-b-0 last:pb-0">
-                  <dt className="font-mono-excel text-xs font-semibold text-[var(--text-primary)]">
-                    {arg.name}
-                  </dt>
-                  <dd className="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5 leading-relaxed">
-                    {arg.desc}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-
-            <div className="p-3.5 rounded-lg bg-[var(--accent-amber-soft)] text-[var(--on-accent-soft)] text-xs sm:text-sm leading-relaxed">
-              <span className="font-semibold">Jebakan Kantor: </span>
-              {module.syntaxGuide.officeTrap}
-            </div>
-          </div>
-        </aside>
-      </div>
+        {/* Bottom Pinned Compact Syntax Note */}
+        <div className="mt-auto pt-3 border-t hairline text-[11.75px] text-[var(--text-secondary)] space-y-1.5">
+          <p className="font-semibold text-[11px] text-[var(--text-primary)]">
+            Sintaks &amp; Catatan Kantor
+          </p>
+          <code className="block font-mono-excel text-[10.75px] p-2 rounded border hairline bg-[var(--bg-surface)] text-[var(--brand-primary)] overflow-x-auto">
+            {module.syntaxGuide.signature}
+          </code>
+          <p className="leading-relaxed">{module.syntaxGuide.officeTrap}</p>
+        </div>
+      </aside>
     </div>
   );
 }

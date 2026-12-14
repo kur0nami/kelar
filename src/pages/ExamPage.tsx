@@ -1,4 +1,4 @@
-import { ArrowLeft, CheckCircle, Table, Trash } from '@phosphor-icons/react';
+import { ArrowLeft, CheckCircle, Trash } from '@phosphor-icons/react';
 import { SpreadsheetLab } from '../components/SpreadsheetLab';
 import { CURRICULUM_MODULES } from '../data/curriculum';
 
@@ -24,75 +24,57 @@ export function ExamPage({
   const completedCount = completedModuleIds.length;
 
   return (
-    <section aria-labelledby="exam-page-heading" className="py-10 sm:py-14">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Top Breadcrumb Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-6 mb-8 border-b hairline">
+    <section
+      aria-label="Evaluasi Akhir Simulasi Tes Magang"
+      className="lg:h-[calc(100dvh-48px)] flex flex-col lg:overflow-hidden bg-[var(--bg-surface)]"
+    >
+      {/* Slim 40px Exam Context Bar */}
+      <div className="min-h-[40px] px-4 py-1.5 border-b hairline bg-[var(--tone-2)] flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="font-mono-excel text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-amber)]">
+            Evaluasi Akhir Magang
+          </span>
+          <span className="text-[var(--text-secondary)]">
+            1.000 Order Distribusi FMCG · Target C2:C1001 &amp; I12:I14
+          </span>
+          {isExamPassed && (
+            <span className="inline-flex items-center gap-1 font-mono-excel text-[11px] font-semibold px-2 py-0.5 rounded bg-[var(--bg-cell-target)] text-[var(--brand-primary)]">
+              <CheckCircle size={12} weight="fill" aria-hidden="true" />
+              <span>Lulus Tes</span>
+            </span>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => onNavigate('/')}
-            className="min-h-[44px] inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-md hover:bg-[var(--tone-2)] transition-colors"
+            onClick={() => onNavigate('/latihan')}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded border hairline bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--tone-1)] transition-colors"
           >
-            <ArrowLeft size={15} weight="bold" aria-hidden="true" />
-            <span>Kembali ke Beranda</span>
+            <ArrowLeft size={13} weight="bold" aria-hidden="true" />
+            <span>Studio Latihan</span>
           </button>
 
-          <div className="flex flex-wrap items-center gap-2">
+          {completedCount > 0 && (
             <button
               type="button"
-              onClick={() => onNavigate('/latihan')}
-              className="pressable min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium border hairline rounded-md bg-[var(--tone-1)] text-[var(--text-primary)] hover:bg-[var(--tone-2)]"
+              onClick={onResetProgress}
+              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded border hairline bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--danger)] transition-colors"
             >
-              <Table size={14} weight="bold" aria-hidden="true" />
-              <span>Kembali ke Studio Latihan</span>
+              <Trash size={12} aria-hidden="true" />
+              <span>Reset Progress ({completedCount}/{totalModules})</span>
             </button>
-
-            {completedCount > 0 && (
-              <button
-                type="button"
-                onClick={onResetProgress}
-                className="pressable min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium border hairline rounded-md bg-[var(--tone-1)] text-[var(--text-secondary)] hover:text-[var(--danger)]"
-              >
-                <Trash size={14} aria-hidden="true" />
-                <span className="tabular-nums">Reset Progress ({completedCount}/{totalModules})</span>
-              </button>
-            )}
-          </div>
+          )}
         </div>
+      </div>
 
-        {/* Brief Exam Overview */}
-        <div className="rounded-xl border hairline bg-[var(--tone-2)]/70 p-5 sm:p-6 mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1.5 max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono-excel text-xs font-semibold uppercase tracking-wider text-[var(--accent-amber)]">
-                Evaluasi Akhir · 1.000 Order FMCG
-              </span>
-              {isExamPassed && (
-                <span className="inline-flex items-center gap-1 font-mono-excel text-xs font-semibold px-2 py-0.5 rounded bg-[var(--bg-cell-target)] text-[var(--brand-primary)]">
-                  <CheckCircle size={13} weight="fill" aria-hidden="true" />
-                  <span>Lulus Tes</span>
-                </span>
-              )}
-            </div>
-            <h1
-              id="exam-page-heading"
-              className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--text-primary)]"
-            >
-              Simulasi Tes Masuk Perusahaan (1.000 Order)
-            </h1>
-            <p className="text-sm text-[var(--text-secondary)] max-w-[65ch]">
-              Selesaikan dua tahap tanpa mengetik angka manual: tarik Region untuk 1.000 order di kolom C, lalu hitung 3 ringkasan eksekutif di I12:I14.
-            </p>
-          </div>
-          <div className="font-mono-excel text-xs text-[var(--text-muted)] shrink-0">
-            Target: C2:C1001 &amp; I12:I14
-          </div>
-        </div>
-
+      {/* Full-Height Workbench */}
+      <div className="flex-1 min-h-0">
         <SpreadsheetLab
           module={examModule}
           isCompleted={isExamPassed}
           onModulePassed={onModulePassed}
+          isExamMode
         />
       </div>
     </section>
