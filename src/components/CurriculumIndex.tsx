@@ -79,7 +79,7 @@ export function CurriculumIndex({
             type="search"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Cari rumus (XLOOKUP, SUMIFS...)"
+            placeholder="Cari rumus (SUM, AVERAGE, XLOOKUP, PIVOT...)"
             className="w-full min-h-[44px] pl-9 pr-3 py-2 text-base sm:text-sm rounded-lg border hairline bg-[var(--tone-1)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--brand-primary)] focus:outline-none"
           />
         </div>
@@ -130,7 +130,7 @@ export function CurriculumIndex({
                         : 'bg-[var(--tone-2)] text-[var(--text-muted)]'
                     }`}
                   >
-                    0{mod.order}
+                    {String(mod.order).padStart(2, '0')}
                   </span>
                   <div>
                     <span className={`text-sm block leading-tight ${isActive ? 'font-semibold' : 'font-medium'}`}>

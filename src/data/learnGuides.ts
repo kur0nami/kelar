@@ -6,6 +6,11 @@ export interface LearnGridCell {
 export interface LearnGuide {
   id: string;
   order: number;
+  levelGroup:
+    | 'Level 1 · Fondasi Basic'
+    | 'Level 2 · Teks & Cleaning'
+    | 'Level 3 · Logika & Lookup'
+    | 'Level 4 · Analisis Pivot';
   slug: string;
   moduleId: string;
   title: string;
@@ -24,8 +29,178 @@ export interface LearnGuide {
 
 export const LEARN_GUIDES: LearnGuide[] = [
   {
-    id: 'guide-cleaning',
+    id: 'guide-basic-stats',
     order: 1,
+    levelGroup: 'Level 1 · Fondasi Basic',
+    slug: 'statistik-dasar',
+    moduleId: 'mod-basic-stats',
+    title: 'Statistik Dasar: SUM, AVERAGE, COUNT, MIN, MAX',
+    datasetTag: 'Latihan 950 baris',
+    summary: 'Ringkas total pengeluaran, rata-rata, nilai ekstrem, serta pahami beda COUNT angka vs COUNTA teks.',
+    whenToUse:
+      'Setiap kali dapat data transaksi mentah di hari pertama kerja dan manajer minta angka KPI cepat: total biaya, rata-rata per klaim, transaksi tertinggi, sampai berapa banyak baris yang sudah ada nominalnya.',
+    stepOne: '1. Pakai =AVERAGE() bukan =AVE()',
+    stepTwo: '2. Cek beda COUNT vs COUNTA',
+    tokens: [
+      { text: '=SUM(', role: 'fn' },
+      { text: 'D2:D951', role: 'return' },
+      { text: ')  |  ', role: 'plain' },
+      { text: '=AVERAGE(', role: 'fn' },
+      { text: 'D2:D951', role: 'range' },
+      { text: ')  |  ', role: 'plain' },
+      { text: '=COUNT(', role: 'fn' },
+      { text: 'D2:D951', role: 'key' },
+      { text: ')', role: 'plain' },
+    ],
+    arguments: [
+      { name: 'SUM(range)', desc: 'Menjumlahkan semua angka dalam rentang. Sel berisi teks otomatis dilewati.' },
+      { name: 'AVERAGE(range)', desc: 'Menghitung rata-rata aritmetika sel bernilai angka (teks tidak ikut dibagi).' },
+      { name: 'COUNT vs COUNTA', desc: 'COUNT hanya menghitung sel angka; COUNTA menghitung semua sel tidak kosong termasuk teks "Menunggu Nota".' },
+      { name: 'MAX & MIN', desc: 'Mencari nominal terbesar (MAX) dan nominal terkecil (MIN) di seluruh kolom.' },
+    ],
+    gridCells: [
+      [
+        { label: 'ID Klaim (A)', role: 'header' },
+        { label: 'Nominal Klaim (D)', role: 'header' },
+        { label: 'Fungsi Dihitung', role: 'header' },
+      ],
+      [
+        { label: 'EXP-0001', role: 'normal' },
+        { label: 'Rp 450.000', role: 'return' },
+        { label: 'SUM = Rp 750.000', role: 'search' },
+      ],
+      [
+        { label: 'EXP-0005', role: 'normal' },
+        { label: 'Menunggu Nota', role: 'key' },
+        { label: 'COUNT = 2 (Angka saja)', role: 'key' },
+      ],
+      [
+        { label: 'EXP-0006', role: 'normal' },
+        { label: 'Rp 300.000', role: 'return' },
+        { label: 'COUNTA = 3 (Semua terisi)', role: 'search' },
+      ],
+    ],
+    beforeSample: 'Ketik =AVE(D2:D951) -> #NAME?  |  Hitung jumlah baris manual scroll ke bawah',
+    afterSample: '=AVERAGE(D2:D951) -> Akurat  |  COUNT = 912 vs COUNTA = 950',
+    officeTrap:
+      'Kesalahan klasik pemula: mengetik =AVE(...) atau =AVG(...). Di Excel namanya harus lengkap =AVERAGE(...). Waspadai juga angka yang tersimpan sebagai teks karena tidak ikut dihitung SUM maupun COUNT.',
+  },
+  {
+    id: 'guide-basic-math',
+    order: 2,
+    levelGroup: 'Level 1 · Fondasi Basic',
+    slug: 'aritmatika-kunci-sel',
+    moduleId: 'mod-basic-math',
+    title: 'Aritmatika, Persentase & Kunci Sel $',
+    datasetTag: 'Latihan 900 baris',
+    summary: 'Bedakan referensi relatif (B2*C2) vs referensi absolut ($G$2) saat menghitung pajak PPN ratusan baris.',
+    whenToUse:
+      'Saat menghitung subtotal order, margin profit, diskon, atau tarif PPN 11% yang persentasenya disimpan di satu sel acuan khusus di pojok sheet agar mudah diubah kapan saja.',
+    stepOne: '1. Pakai referensi relatif B2*C2',
+    stepTwo: '2. Kunci tarif PPN pakai $G$2 (F4)',
+    tokens: [
+      { text: '=ROUND(', role: 'fn' },
+      { text: 'D2', role: 'range' },
+      { text: ' * (1 + ', role: 'plain' },
+      { text: '$G$2', role: 'key' },
+      { text: '), ', role: 'plain' },
+      { text: '0', role: 'return' },
+      { text: ')', role: 'plain' },
+    ],
+    arguments: [
+      { name: 'Operator (*, +, -, /)', desc: 'Kali memakai tanda bintang (*), bagi memakai garis miring (/), dan kurung () menentukan prioritas hitung.' },
+      { name: 'Referensi Relatif (D2)', desc: 'Otomatis bergeser menjadi D3, D4, D5 saat rumus disalin turun ke baris berikutnya.' },
+      { name: 'Referensi Absolut ($G$2)', desc: 'Tanda dolar ($) mengunci baris dan kolom sel G2 supaya tetap membaca 11% dari baris 2 hingga 901.' },
+    ],
+    gridCells: [
+      [
+        { label: 'Baris', role: 'header' },
+        { label: 'Rumus Tanpa $ (SALAH)', role: 'header' },
+        { label: 'Rumus Pakai $G$2 (BENAR)', role: 'header' },
+      ],
+      [
+        { label: 'Baris 2', role: 'normal' },
+        { label: '=D2*(1+G2) -> Oke', role: 'search' },
+        { label: '=D2*(1+$G$2) -> 11% tepat', role: 'return' },
+      ],
+      [
+        { label: 'Baris 3', role: 'normal' },
+        { label: '=D3*(1+G3) -> #VALUE!', role: 'key' },
+        { label: '=D3*(1+$G$2) -> Tetap 11%', role: 'return' },
+      ],
+      [
+        { label: 'Baris 901', role: 'normal' },
+        { label: '=D901*(1+G901) -> Kosong', role: 'key' },
+        { label: '=D901*(1+$G$2) -> Akurat', role: 'return' },
+      ],
+    ],
+    beforeSample: '=D2*(1+G2) di Fill Down -> Baris 3 baca G3 teks "$G$2" -> #VALUE!',
+    afterSample: '=ROUND(D2*(1+$G$2), 0) -> 900 baris konsisten pakai PPN 11%',
+    officeTrap:
+      'Banyak anak magang merasa rumusnya sudah benar karena baris ke-2 berhasil. Begitu ditarik Fill Down ke ratusan baris, hasilnya hancur karena G2 ikut turun jadi G3, G4, dst. Selalu kunci sel parameter pakai F4 ($G$2).',
+  },
+  {
+    id: 'guide-text-code',
+    order: 3,
+    levelGroup: 'Level 2 · Teks & Cleaning',
+    slug: 'olah-teks-kode',
+    moduleId: 'mod-text-code',
+    title: 'Ekstraksi Kode: LEFT, MID, RIGHT',
+    datasetTag: 'Latihan 880 baris',
+    summary: 'Pecah kode invoice atau dokumen ERP gabungan menjadi kolom Cabang, Divisi, dan Tahun siap olah.',
+    whenToUse:
+      'Sistem ERP, Gudang, atau Akuntansi sering mengekspor kode unik dalam satu kolom seperti JKT-FIN-2026. Untuk membuat laporan rekap atau Pivot Table per divisi/tahun, kode itu harus diekstrak terpisah.',
+    stepOne: '1. Hitung posisi huruf mulai dari 1',
+    stepTwo: '2. Tarik LEFT / MID / RIGHT',
+    tokens: [
+      { text: '=LEFT(', role: 'fn' },
+      { text: 'A2', role: 'key' },
+      { text: ', 3)  |  ', role: 'plain' },
+      { text: '=MID(', role: 'fn' },
+      { text: 'A2', role: 'key' },
+      { text: ', ', role: 'plain' },
+      { text: '5, 3', role: 'return' },
+      { text: ')  |  ', role: 'plain' },
+      { text: '=RIGHT(', role: 'fn' },
+      { text: 'A2', role: 'key' },
+      { text: ', 4)', role: 'plain' },
+    ],
+    arguments: [
+      { name: 'LEFT(teks, jumlah)', desc: 'Mengambil sejumlah karakter pertama dari sisi kiri (contoh: 3 huruf JKT).' },
+      { name: 'MID(teks, posisi_awal, panjang)', desc: 'Memotong teks dari tengah. Tanda "-" dihitung 1 karakter, jadi FIN dimulai dari posisi ke-5.' },
+      { name: 'RIGHT(teks, jumlah)', desc: 'Mengambil karakter paling kanan (contoh: 4 digit tahun 2026).' },
+    ],
+    gridCells: [
+      [
+        { label: 'Kode ERP (A)', role: 'header' },
+        { label: 'LEFT(A2,3)', role: 'header' },
+        { label: 'MID(A2,5,3) | RIGHT', role: 'header' },
+      ],
+      [
+        { label: 'JKT-FIN-2026', role: 'key' },
+        { label: 'JKT', role: 'return' },
+        { label: 'FIN  |  2026', role: 'return' },
+      ],
+      [
+        { label: 'BDG-OPS-2025', role: 'search' },
+        { label: 'BDG', role: 'normal' },
+        { label: 'OPS  |  2025', role: 'normal' },
+      ],
+      [
+        { label: 'SBY-MKT-2024', role: 'search' },
+        { label: 'SBY', role: 'normal' },
+        { label: 'MKT  |  2024', role: 'normal' },
+      ],
+    ],
+    beforeSample: 'Pisah kode cabang & tahun manual atau salah hitung posisi MID(A2, 4, 3) -> "-FI"',
+    afterSample: '=LEFT(A2,3) -> "JKT"  |  =MID(A2,5,3) -> "FIN"  |  =RIGHT(A2,4) -> "2026"',
+    officeTrap:
+      'Pada MID(teks, mulai, panjang), tanda strip "-" atau spasi ikut dihitung sebagai 1 posisi karakter. Hasil RIGHT pada angka tahun juga berbentuk teks; jika butuh angka matematika, bungkus dengan =VALUE(RIGHT(...)).',
+  },
+  {
+    id: 'guide-cleaning',
+    order: 4,
+    levelGroup: 'Level 2 · Teks & Cleaning',
     slug: 'data-cleaning',
     moduleId: 'mod-cleaning',
     title: 'Data Cleaning & Anti Error',
@@ -77,11 +252,12 @@ export const LEARN_GUIDES: LearnGuide[] = [
     beforeSample: '"  pt   maju jaya  "  |  Anggaran / 0 -> #DIV/0!',
     afterSample: '"Pt Maju Jaya"  |  IFERROR(..., 0) -> Rp 0',
     officeTrap:
-      'Jangan pernah ngedit 500–900 baris satu per satu secara manual. Tulis rumus di baris ke-2 lalu tarik Fill Down ke bawah.',
+      'Jangan pernah ngedit 500-900 baris satu per satu secara manual. Tulis rumus di baris ke-2 lalu tarik Fill Down ke bawah.',
   },
   {
     id: 'guide-logic',
-    order: 2,
+    order: 5,
+    levelGroup: 'Level 3 · Logika & Lookup',
     slug: 'logika-rekap',
     moduleId: 'mod-logic',
     title: 'Rekap & Logika Laporan',
@@ -138,7 +314,8 @@ export const LEARN_GUIDES: LearnGuide[] = [
   },
   {
     id: 'guide-vlookup',
-    order: 3,
+    order: 6,
+    levelGroup: 'Level 3 · Logika & Lookup',
     slug: 'vlookup',
     moduleId: 'mod-vlookup',
     title: 'VLOOKUP Master Data',
@@ -192,7 +369,8 @@ export const LEARN_GUIDES: LearnGuide[] = [
   },
   {
     id: 'guide-hlookup',
-    order: 4,
+    order: 7,
+    levelGroup: 'Level 3 · Logika & Lookup',
     slug: 'hlookup',
     moduleId: 'mod-hlookup',
     title: 'HLOOKUP Tabel Horizontal',
@@ -245,7 +423,8 @@ export const LEARN_GUIDES: LearnGuide[] = [
   },
   {
     id: 'guide-xlookup',
-    order: 5,
+    order: 8,
+    levelGroup: 'Level 3 · Logika & Lookup',
     slug: 'xlookup',
     moduleId: 'mod-xlookup',
     title: 'XLOOKUP & INDEX-MATCH',
@@ -296,5 +475,60 @@ export const LEARN_GUIDES: LearnGuide[] = [
     afterSample: '=XLOOKUP(A2, $F$2:$F$16, $E$2:$E$16, "Belum Terdaftar")',
     officeTrap:
       'XLOOKUP tersedia di Excel 365 & 2021+. Jika laptop kantor masih pakai Excel 2016/2019, gunakan =IFERROR(INDEX($E$2:$E$16, MATCH(A2, $F$2:$F$16, 0)), "Belum Terdaftar").',
+  },
+  {
+    id: 'guide-pivot',
+    order: 9,
+    levelGroup: 'Level 4 · Analisis Pivot',
+    slug: 'pivot-table',
+    moduleId: 'mod-pivot',
+    title: 'Pivot Table: Analisis Multi-Dimensi',
+    datasetTag: 'Latihan 960 baris',
+    summary: 'Ringkas ratusan hingga ribuan baris transaksi jadi laporan silang instan lewat 4 area PivotTable Fields.',
+    whenToUse:
+      'Setiap kali atasan bertanya "total omzet per cabang per kategori berapa?", "channel mana yang rata-rata order-nya paling tinggi per kuartal?", atau butuh rekap cepat tanpa menulis puluhan SUMIFS.',
+    stepOne: '1. Taruh Kategori di Rows / Columns',
+    stepTwo: '2. Taruh Angka di Values (SUM / AVERAGE)',
+    tokens: [
+      { text: 'Filters: ', role: 'fn' },
+      { text: 'Status="Lunas"', role: 'key' },
+      { text: '  ->  Rows: ', role: 'plain' },
+      { text: 'Cabang', role: 'range' },
+      { text: '  x  Cols: ', role: 'plain' },
+      { text: 'Kategori', role: 'range' },
+      { text: '  ->  Values: ', role: 'plain' },
+      { text: 'SUM(Omzet)', role: 'return' },
+    ],
+    arguments: [
+      { name: 'Filters (Area Saring)', desc: 'Menyaring data di level laporan global, misal hanya menghitung order berstatus "Lunas".' },
+      { name: 'Rows & Columns', desc: 'Rows menyusun kategori ke bawah, Columns membelah perbandingan kategori ke kanan membentuk matriks.' },
+      { name: 'Values (SUM / AVG / COUNT)', desc: 'Menentukan angka apa yang dihitung dan fungsi statistiknya (bisa diubah ke % of Grand Total).' },
+    ],
+    gridCells: [
+      [
+        { label: 'Cabang \\ Kategori', role: 'header' },
+        { label: 'Elektronik', role: 'header' },
+        { label: 'Furnitur | Grand Total', role: 'header' },
+      ],
+      [
+        { label: 'Jakarta', role: 'search' },
+        { label: 'Rp 342.500.000', role: 'return' },
+        { label: 'Rp 289.000.000', role: 'return' },
+      ],
+      [
+        { label: 'Bandung', role: 'search' },
+        { label: 'Rp 218.000.000', role: 'normal' },
+        { label: 'Rp 195.500.000', role: 'normal' },
+      ],
+      [
+        { label: 'Surabaya', role: 'search' },
+        { label: 'Rp 264.000.000', role: 'normal' },
+        { label: 'Filter: Lunas', role: 'key' },
+      ],
+    ],
+    beforeSample: 'Bikin 20 rumus SUMIFS satu-satu untuk tiap sel matriks Cabang x Kategori',
+    afterSample: 'Susun 4 area PivotTable Fields -> Matriks 960 baris beres dalam 10 detik',
+    officeTrap:
+      'Syarat wajib sebelum Insert PivotTable: tiap kolom harus punya judul header, tidak boleh ada baris/kolom kosong total, dan hindari Merged Cells. Jika data mentah berubah, jangan lupa klik Refresh.',
   },
 ];

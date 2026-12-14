@@ -33,7 +33,147 @@ export function excelProperTrim(raw: string): string {
       prevWasLetter = false;
     }
   }
-  return out;
+  return trimmed ? out : '';
+}
+
+export function generateBasicStatsDataset(count = 950): {
+  initialData: CellRawValue[][];
+  expectedSum: number;
+  expectedAvg: number;
+  expectedCount: number;
+  expectedCountA: number;
+  expectedMax: number;
+  expectedMin: number;
+} {
+  const rng = createRng(55);
+  const divisions = ['Marketing', 'Operations', 'People', 'Finance', 'Tech'] as const;
+  const categories = ['Transport Lapangan', 'Konsumsi Rapat', 'ATK & Cetak', 'Akomodasi', 'Pengiriman'] as const;
+
+  const initialData: CellRawValue[][] = [
+    ['ID Klaim', 'Divisi', 'Kategori Biaya', 'Nominal Klaim', '', 'Ringkasan Statistik (950 Baris)', 'Nilai (Target)'],
+  ];
+
+  let expectedSum = 0;
+  let expectedCount = 0;
+  let expectedMax = -Infinity;
+  let expectedMin = Infinity;
+
+  const summaryLabels = [
+    'Total Pengeluaran (SUM)',
+    'Rata-rata Klaim (AVERAGE)',
+    'Klaim Bernominal (COUNT)',
+    'Total Baris Terisi (COUNTA)',
+    'Klaim Tertinggi (MAX)',
+    'Klaim Terendah (MIN)',
+  ];
+
+  for (let i = 0; i < count; i++) {
+    const id = `EXP-${String(i + 1).padStart(4, '0')}`;
+    const divisi = pick(rng, divisions);
+    const kat = pick(rng, categories);
+    const isTextPending = i % 25 === 4;
+    let claim: CellRawValue;
+
+    if (isTextPending) {
+      claim = 'Menunggu Nota';
+    } else {
+      const amount = (Math.floor(rng() * 36) + 3) * 50000;
+      claim = amount;
+      expectedSum += amount;
+      expectedCount += 1;
+      if (amount > expectedMax) expectedMax = amount;
+      if (amount < expectedMin) expectedMin = amount;
+    }
+
+    const colF: CellRawValue = i < summaryLabels.length ? summaryLabels[i] : '';
+    initialData.push([id, divisi, kat, claim, '', colF, '']);
+  }
+
+  return {
+    initialData,
+    expectedSum,
+    expectedAvg: expectedCount > 0 ? expectedSum / expectedCount : 0,
+    expectedCount,
+    expectedCountA: count,
+    expectedMax,
+    expectedMin,
+  };
+}
+
+export function generateBasicMathDataset(count = 900): {
+  initialData: CellRawValue[][];
+  expectedSubtotals: number[];
+  expectedTotalsWithTax: number[];
+} {
+  const rng = createRng(77);
+  const items = [
+    'Paket Kertas A4', 'Tinta Warna Kantor', 'Materai Elektronik', 'Karung Kemasan',
+    'Kabel HDMI Proyektor', 'Lakban Industri', 'Stiker Barcode', 'Amplop Coklat A4',
+  ] as const;
+
+  const initialData: CellRawValue[][] = [
+    ['Item Pesanan', 'Qty', 'Harga Satuan', 'Subtotal (Target)', 'Total + PPN (Target)', 'Parameter Pajak', 'Nilai'],
+  ];
+  const expectedSubtotals: number[] = [];
+  const expectedTotalsWithTax: number[] = [];
+
+  for (let i = 0; i < count; i++) {
+    const item = `${pick(rng, items)} #${(i % 9) + 1}`;
+    const qty = Math.floor(rng() * 19) + 2;
+    const price = (Math.floor(rng() * 24) + 2) * 25000;
+    const subtotal = qty * price;
+    const totalTax = Math.round(subtotal * 1.11);
+
+    let colF: CellRawValue = '';
+    let colG: CellRawValue = '';
+    if (i === 0) {
+      colF = 'Tarif PPN Global';
+      colG = 0.11;
+    } else if (i === 1) {
+      colF = 'Kunci Sel di Rumus';
+      colG = '$G$2';
+    }
+
+    initialData.push([item, qty, price, '', '', colF, colG]);
+    expectedSubtotals.push(subtotal);
+    expectedTotalsWithTax.push(totalTax);
+  }
+
+  return { initialData, expectedSubtotals, expectedTotalsWithTax };
+}
+
+export function generateTextCodeDataset(count = 880): {
+  initialData: CellRawValue[][];
+  expectedBranches: string[];
+  expectedDivisions: string[];
+  expectedYears: string[];
+} {
+  const rng = createRng(88);
+  const branches = ['JKT', 'BDG', 'SBY', 'MDN', 'SMG'] as const;
+  const divisions = ['FIN', 'OPS', 'MKT', 'HRD', 'LOG'] as const;
+  const years = ['2024', '2025', '2026'] as const;
+
+  const initialData: CellRawValue[][] = [
+    ['Kode Dokumen', 'Nominal', 'Kode Cabang (Target)', 'Kode Divisi (Target)', 'Tahun (Target)'],
+  ];
+  const expectedBranches: string[] = [];
+  const expectedDivisions: string[] = [];
+  const expectedYears: string[] = [];
+
+  for (let i = 0; i < count; i++) {
+    const branch = pick(rng, branches);
+    const div = pick(rng, divisions);
+    const yr = pick(rng, years);
+    const code = `${branch}-${div}-${yr}`;
+    const nominal = (Math.floor(rng() * 20) + 4) * 100000;
+
+    initialData.push([code, nominal, '', '', '']);
+    expectedBranches.push(branch);
+    expectedDivisions.push(div);
+    expectedYears.push(yr);
+  }
+
+  return { initialData, expectedBranches, expectedDivisions, expectedYears };
 }
 
 export function generateCleaningDataset(count = 900): {

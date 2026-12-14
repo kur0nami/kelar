@@ -46,7 +46,14 @@ export interface LessonModule {
   id: string;
   order: number;
   slug: string;
-  category: 'Dasar & Cleaning' | 'Logika & Rekap' | 'Lookup' | 'Simulasi Magang';
+  category:
+    | 'Rumus Dasar'
+    | 'Teks & Cleaning'
+    | 'Logika & Rekap'
+    | 'Lookup'
+    | 'Pivot Table'
+    | 'Simulasi Magang';
+  labKind?: 'spreadsheet' | 'pivot';
   title: string;
   subtitle: string;
   formulasCovered: string[];

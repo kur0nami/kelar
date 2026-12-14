@@ -52,11 +52,11 @@ export function HomePage({
 
           <p className="text-base sm:text-lg text-[var(--text-secondary)] max-w-[62ch] mx-auto leading-relaxed">
             <strong className="font-semibold text-[var(--text-primary)]">Kelar.</strong> memisahkan ruang baca teori dari studio praktik{' '}
-            <span className="font-mono-excel tabular-nums text-[var(--text-primary)]">850-1.000</span> baris, biar mahasiswa calon anak magang bisa pahamin dulu cara kerja{' '}
+            <span className="font-mono-excel tabular-nums text-[var(--text-primary)]">850-1.000</span> baris, biar mahasiswa calon anak magang bisa kuasai dari{' '}
             <span className="font-mono-excel text-[var(--text-primary)]">
-              VLOOKUP, HLOOKUP, XLOOKUP
+              SUM, AVERAGE, VLOOKUP, XLOOKUP
             </span>{' '}
-            lalu langsung latihan di lembar kerja sungguhan.
+            sampai <span className="font-mono-excel text-[var(--text-primary)]">Pivot Table</span> di lembar kerja sungguhan.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
@@ -118,10 +118,10 @@ export function HomePage({
                   Ruang Belajar
                 </h3>
                 <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-                  Pahamin konsep data cleaning, SUMIFS, VLOOKUP, HLOOKUP, dan XLOOKUP lewat diagram sel yang rapi sebelum ngetik rumus panjang.
+                  Pahamin fondasi SUM, AVERAGE, COUNT, kunci sel $, LEFT/MID/RIGHT, lookup (VLOOKUP/HLOOKUP/XLOOKUP), sampai Pivot Table secara berjenjang.
                 </p>
                 <p className="font-mono-excel text-[11px] text-[var(--text-muted)] pt-1">
-                  Isi: 5 topik terstruktur + jebakan kantor
+                  Isi: 9 topik berurutan (Basic - Pivot)
                 </p>
               </div>
               <button
@@ -147,10 +147,10 @@ export function HomePage({
                   Studio Latihan
                 </h3>
                 <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-                  Langsung praktek ketik rumus di grid 850-1.000 baris, tarik Fill Down sekali klik, cek otomatis, lalu download file .xlsx.
+                  Langsung praktek ketik rumus di grid 850-1.000 baris, susun Pivot Table interaktif 960 order, cek otomatis, lalu download .xlsx.
                 </p>
                 <p className="font-mono-excel text-[11px] text-[var(--text-muted)] pt-1">
-                  Isi: 5 studi kasus korporat + ekspor .xlsx
+                  Isi: 9 modul praktik + Pivot Builder &amp; .xlsx
                 </p>
               </div>
               <button
@@ -179,7 +179,7 @@ export function HomePage({
                   Uji kesiapan lo dengan 1.000 order distribusi FMCG: gabungin lookup master outlet, SUMIFS, dan COUNTIF dalam satu tes.
                 </p>
                 <p className="font-mono-excel text-[11px] text-[var(--text-muted)] pt-1">
-                  Isi: Modul 06 (Tes_Magang_1000.xlsx)
+                  Isi: Modul 10 (Tes_Magang_1000.xlsx)
                 </p>
               </div>
               <button

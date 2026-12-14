@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle } from '@phosphor-icons/react';
 import { LEARN_GUIDES } from '../data/learnGuides';
 
@@ -32,6 +32,16 @@ export function LearnPage({
   const prevGuide = activeIndex > 0 ? LEARN_GUIDES[activeIndex - 1] : null;
   const nextGuide = activeIndex < LEARN_GUIDES.length - 1 ? LEARN_GUIDES[activeIndex + 1] : null;
 
+  const groupedGuides = useMemo(() => {
+    const groups: { label: string; items: typeof LEARN_GUIDES }[] = [];
+    for (const g of LEARN_GUIDES) {
+      const existing = groups.find((grp) => grp.label === g.levelGroup);
+      if (existing) existing.items.push(g);
+      else groups.push({ label: g.levelGroup, items: [g] });
+    }
+    return groups;
+  }, []);
+
   return (
     <section aria-labelledby="learn-heading" className="py-10 sm:py-14">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -55,48 +65,58 @@ export function LearnPage({
 
         {/* 2-Column Documentation Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Left Rail: 5 Topics */}
-          <aside aria-label="Daftar Topik Materi" className="lg:col-span-4 space-y-2.5">
-            <p className="font-mono-excel text-xs font-semibold uppercase tracking-wider text-[var(--accent-amber)] pb-2">
-              5 Topik Inti Magang
+          {/* Left Rail: Progressive Level Topics */}
+          <aside aria-label="Daftar Topik Materi" className="lg:col-span-4 space-y-5">
+            <p className="font-mono-excel text-xs font-semibold uppercase tracking-wider text-[var(--accent-amber)]">
+              {LEARN_GUIDES.length} Topik Berjenjang (Basic - Pivot)
             </p>
-            <ul className="space-y-2">
-              {LEARN_GUIDES.map((item) => {
-                const selected = item.slug === guide.slug;
-                const done = completedModuleIds.includes(item.moduleId);
-                return (
-                  <li key={item.id}>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedSlug(item.slug)}
-                      aria-current={selected ? 'page' : undefined}
-                      className={`pressable w-full min-h-[54px] text-left p-4 rounded-xl border transition-[background-color,border-color,box-shadow,transform] duration-150 ease-[var(--ease-out)] flex items-start justify-between gap-3 ${
-                        selected
-                          ? 'border-[var(--brand-primary)] bg-[var(--tone-1)] card-surface'
-                          : 'hairline bg-[var(--tone-2)]/50 hover:bg-[var(--tone-1)]'
-                      }`}
-                    >
-                      <div>
-                        <span className="font-mono-excel text-[11px] text-[var(--text-muted)] block">
-                          0{item.order} · {item.datasetTag}
-                        </span>
-                        <span className="text-sm font-semibold text-[var(--text-primary)] mt-0.5 block">
-                          {item.title}
-                        </span>
-                      </div>
-                      {done && (
-                        <CheckCircle
-                          size={16}
-                          weight="fill"
-                          className="text-[var(--brand-primary)] shrink-0 mt-1"
-                          aria-label="Sudah lulus di Studio"
-                        />
-                      )}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+            <div className="space-y-5">
+              {groupedGuides.map((grp) => (
+                <div key={grp.label} className="space-y-2">
+                  <p className="font-mono-excel text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                    {grp.label}
+                  </p>
+                  <ul className="space-y-2">
+                    {grp.items.map((item) => {
+                      const selected = item.slug === guide.slug;
+                      const done = completedModuleIds.includes(item.moduleId);
+                      const orderLabel = String(item.order).padStart(2, '0');
+                      return (
+                        <li key={item.id}>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedSlug(item.slug)}
+                            aria-current={selected ? 'page' : undefined}
+                            className={`pressable w-full min-h-[54px] text-left p-3.5 rounded-xl border transition-[background-color,border-color,box-shadow,transform] duration-150 ease-[var(--ease-out)] flex items-start justify-between gap-3 ${
+                              selected
+                                ? 'border-[var(--brand-primary)] bg-[var(--tone-1)] card-surface'
+                                : 'hairline bg-[var(--tone-2)]/50 hover:bg-[var(--tone-1)]'
+                            }`}
+                          >
+                            <div>
+                              <span className="font-mono-excel text-[11px] text-[var(--text-muted)] block">
+                                {orderLabel} · {item.datasetTag}
+                              </span>
+                              <span className="text-sm font-semibold text-[var(--text-primary)] mt-0.5 block">
+                                {item.title}
+                              </span>
+                            </div>
+                            {done && (
+                              <CheckCircle
+                                size={16}
+                                weight="fill"
+                                className="text-[var(--brand-primary)] shrink-0 mt-1"
+                                aria-label="Sudah lulus di Studio"
+                              />
+                            )}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </div>
           </aside>
 
           {/* Right Main Reading Canvas */}
@@ -104,7 +124,7 @@ export function LearnPage({
             <header className="space-y-3">
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="font-mono-excel text-xs font-semibold text-[var(--accent-amber)] uppercase tracking-wider">
-                  TOPIK 0{guide.order} / MATERI
+                  TOPIK {String(guide.order).padStart(2, '0')} / MATERI
                 </span>
                 <span className="font-mono-excel text-xs px-2.5 py-0.5 rounded-full bg-[var(--accent-amber-soft)] text-[var(--on-accent-soft)]">
                   {guide.datasetTag}
@@ -254,7 +274,7 @@ export function LearnPage({
                     className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium border hairline rounded-md bg-[var(--tone-1)] text-[var(--text-primary)] hover:bg-[var(--tone-2)]"
                   >
                     <ArrowLeft size={14} weight="bold" aria-hidden="true" />
-                    <span>0{prevGuide.order}. {prevGuide.title.split(' ')[0]}</span>
+                    <span>{String(prevGuide.order).padStart(2, '0')}. {prevGuide.title.split(' ')[0]}</span>
                   </button>
                 )}
                 {nextGuide && (
@@ -263,7 +283,7 @@ export function LearnPage({
                     onClick={() => setSelectedSlug(nextGuide.slug)}
                     className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium border hairline rounded-md bg-[var(--tone-1)] text-[var(--text-primary)] hover:bg-[var(--tone-2)]"
                   >
-                    <span>0{nextGuide.order}. {nextGuide.title.split(' ')[0]}</span>
+                    <span>{String(nextGuide.order).padStart(2, '0')}. {nextGuide.title.split(' ')[0]}</span>
                     <ArrowRight size={14} weight="bold" aria-hidden="true" />
                   </button>
                 )}

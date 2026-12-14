@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen } from '@phosphor-icons/react';
 import { CurriculumIndex } from '../components/CurriculumIndex';
+import { PivotLab } from '../components/PivotLab';
 import { SpreadsheetLab } from '../components/SpreadsheetLab';
 import { CURRICULUM_MODULES } from '../data/curriculum';
 
@@ -106,11 +107,19 @@ export function PracticePage({
           }}
         />
 
-        <SpreadsheetLab
-          module={activeModule}
-          isCompleted={completedModuleIds.includes(activeModule.id)}
-          onModulePassed={onModulePassed}
-        />
+        {activeModule.labKind === 'pivot' ? (
+          <PivotLab
+            module={activeModule}
+            isCompleted={completedModuleIds.includes(activeModule.id)}
+            onModulePassed={onModulePassed}
+          />
+        ) : (
+          <SpreadsheetLab
+            module={activeModule}
+            isCompleted={completedModuleIds.includes(activeModule.id)}
+            onModulePassed={onModulePassed}
+          />
+        )}
       </div>
     </section>
   );

@@ -332,7 +332,7 @@ export function SpreadsheetLab({ module, isCompleted, onModulePassed }: Spreadsh
         <div className="space-y-2.5 max-w-2xl">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="font-mono-excel text-xs font-semibold text-[var(--accent-amber)] uppercase tracking-wider">
-              MODUL 0{module.order} / {module.category}
+              MODUL {String(module.order).padStart(2, '0')} / {module.category}
             </span>
             <span className="font-mono-excel text-xs px-2 py-0.5 rounded bg-[var(--tone-2)] text-[var(--text-secondary)]">
               {module.rowCount.toLocaleString('id-ID')} baris
@@ -353,7 +353,9 @@ export function SpreadsheetLab({ module, isCompleted, onModulePassed }: Spreadsh
             )}
           </div>
           <h3 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--text-primary)]">
-            <span className="text-[var(--text-muted)] font-normal mr-2">0{module.order}.</span>
+            <span className="text-[var(--text-muted)] font-normal mr-2">
+              {String(module.order).padStart(2, '0')}.
+            </span>
             {module.title}
           </h3>
           <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
@@ -723,7 +725,7 @@ export function SpreadsheetLab({ module, isCompleted, onModulePassed }: Spreadsh
             <div className="flex-1">
               <p className="text-sm font-semibold">
                 {evalReport.allPassed
-                  ? `Mantap! Seluruh ${module.rowCount.toLocaleString('id-ID')} baris & metrik pada Modul 0${module.order} lulus verifikasi rumus.`
+                  ? `Mantap! Seluruh ${module.rowCount.toLocaleString('id-ID')} baris & metrik pada Modul ${String(module.order).padStart(2, '0')} lulus verifikasi rumus.`
                   : 'Masih ada baris atau sel yang belum tepat. Cek ringkasan diagnostik di bawah:'}
               </p>
               {!evalReport.allPassed && (

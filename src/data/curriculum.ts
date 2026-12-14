@@ -1,13 +1,19 @@
 import { LessonModule } from '../types/excel';
 import {
+  generateBasicMathDataset,
+  generateBasicStatsDataset,
   generateCleaningDataset,
   generateExamDataset,
   generateHlookupDataset,
   generateLogicDataset,
+  generateTextCodeDataset,
   generateVlookupDataset,
   generateXlookupDataset,
 } from './datasetGenerator';
 
+const basicStats = generateBasicStatsDataset(950);
+const basicMath = generateBasicMathDataset(900);
+const textCode = generateTextCodeDataset(880);
 const cleaning = generateCleaningDataset(900);
 const logic = generateLogicDataset(1000);
 const vlookup = generateVlookupDataset(900);
@@ -17,10 +23,291 @@ const exam = generateExamDataset(1000);
 
 export const CURRICULUM_MODULES: LessonModule[] = [
   {
-    id: 'mod-cleaning',
+    id: 'mod-basic-stats',
     order: 1,
+    slug: 'statistik-dasar',
+    category: 'Rumus Dasar',
+    title: 'Statistik Dasar: SUM, AVERAGE, COUNT, MIN, MAX',
+    subtitle: 'Rekap cepat 950 klaim pengeluaran karyawan sekaligus bedakan COUNT angka vs COUNTA teks.',
+    formulasCovered: ['SUM', 'AVERAGE', 'COUNT', 'COUNTA', 'MIN', 'MAX'],
+    estimatedMinutes: 6,
+    rowCount: 950,
+    corporateContext:
+      'Setiap minggu anak magang Finance/Ops diminta merangkum ratusan baris klaim reimburse. Sebanyak 38 baris masih berstatus teks "Menunggu Nota" di kolom D sehingga COUNT dan COUNTA memberi hasil berbeda.',
+    syntaxGuide: {
+      signature: '=SUM(D2:D951)  |  =AVERAGE(D2:D951)  |  =COUNT(D2:D951)',
+      arguments: [
+        { name: 'SUM(range)', desc: 'Menjumlahkan semua sel berisi angka di rentang D2:D951 (teks diabaikan).' },
+        { name: 'AVERAGE(range)', desc: 'Rata-rata klaim bernominal. Ingat: Excel tidak memakai =AVE() atau =AVG().' },
+        { name: 'COUNT vs COUNTA', desc: 'COUNT hanya menghitung sel angka (912), sedangkan COUNTA menghitung semua sel tidak kosong (950).' },
+        { name: 'MAX & MIN', desc: 'Mencari nilai klaim paling besar dan paling kecil dalam satu klik.' },
+      ],
+      officeTrap:
+        'Jangan mengetik =AVE(D2:D951) karena akan langsung error #NAME?. Gunakan =AVERAGE(...) secara utuh, dan cek beda COUNT vs COUNTA bila ada status teks di kolom angka.',
+    },
+    sheetName: 'Statistik_Klaim_950',
+    initialData: basicStats.initialData,
+    editableRanges: [],
+    summaryEditableCells: ['G2', 'G3', 'G4', 'G5', 'G6', 'G7'],
+    columnWidths: [115, 125, 140, 140, 28, 240, 160],
+    columnFormats: {
+      3: { format: 'currency', align: 'right' },
+    },
+    cellFormats: {
+      G2: { format: 'currency', align: 'right' },
+      G3: { format: 'currency', align: 'right' },
+      G4: { format: 'number', align: 'right' },
+      G5: { format: 'number', align: 'right' },
+      G6: { format: 'currency', align: 'right' },
+      G7: { format: 'currency', align: 'right' },
+    },
+    tasks: [
+      {
+        id: 't01-sum-avg',
+        title: 'Hitung Total (G2) & Rata-rata Klaim (G3)',
+        instruction:
+          'Isi G2 dengan =SUM(D2:D951) untuk total pengeluaran dan G3 dengan =AVERAGE(D2:D951) untuk rata-rata klaim bernominal.',
+        cellChecks: [
+          {
+            address: 'G2',
+            row: 1,
+            col: 6,
+            expectedValue: basicStats.expectedSum,
+            numericTolerance: 1,
+            requiredFormulaTokens: ['SUM'],
+            hintFormula: '=SUM(D2:D951)',
+          },
+          {
+            address: 'G3',
+            row: 2,
+            col: 6,
+            expectedValue: basicStats.expectedAvg,
+            numericTolerance: 1,
+            requiredFormulaTokens: ['AVERAGE'],
+            hintFormula: '=AVERAGE(D2:D951)',
+          },
+        ],
+        hints: [
+          'G2 pakai =SUM(D2:D951) dan G3 pakai =AVERAGE(D2:D951).',
+          'Pastikan rentang berakhir di baris 951 karena baris 1 adalah header.',
+        ],
+      },
+      {
+        id: 't01-count-minmax',
+        title: 'Bandingkan COUNT, COUNTA, MAX & MIN (G4:G7)',
+        instruction:
+          'Isi G4 dengan COUNT(D2:D951), G5 dengan COUNTA(D2:D951), G6 dengan MAX(D2:D951), dan G7 dengan MIN(D2:D951).',
+        cellChecks: [
+          {
+            address: 'G4',
+            row: 3,
+            col: 6,
+            expectedValue: basicStats.expectedCount,
+            requiredFormulaTokens: ['COUNT'],
+            hintFormula: '=COUNT(D2:D951)',
+          },
+          {
+            address: 'G5',
+            row: 4,
+            col: 6,
+            expectedValue: basicStats.expectedCountA,
+            requiredFormulaTokens: ['COUNTA'],
+            hintFormula: '=COUNTA(D2:D951)',
+          },
+          {
+            address: 'G6',
+            row: 5,
+            col: 6,
+            expectedValue: basicStats.expectedMax,
+            requiredFormulaTokens: ['MAX'],
+            hintFormula: '=MAX(D2:D951)',
+          },
+          {
+            address: 'G7',
+            row: 6,
+            col: 6,
+            expectedValue: basicStats.expectedMin,
+            requiredFormulaTokens: ['MIN'],
+            hintFormula: '=MIN(D2:D951)',
+          },
+        ],
+        hints: [
+          'G4 COUNT = 912 (hanya angka), sedangkan G5 COUNTA = 950 (ikut menghitung teks "Menunggu Nota").',
+          'G6 =MAX(D2:D951) dan G7 =MIN(D2:D951).',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'mod-basic-math',
+    order: 2,
+    slug: 'aritmatika-kunci-sel',
+    category: 'Rumus Dasar',
+    title: 'Aritmatika, Persentase & Kunci Sel $',
+    subtitle: 'Hitung subtotal 900 order dan kalikan tarif PPN 11% terkunci ($G$2) tanpa meleset saat Fill Down.',
+    formulasCovered: ['*', 'ROUND', '$G$2'],
+    estimatedMinutes: 6,
+    rowCount: 900,
+    corporateContext:
+      'Saat menghitung harga plus PPN untuk 900 baris item, tarif 11% diletakkan terpusat di satu sel parameter (G2). Jika lupa mengunci baris dengan $G$2, baris ke-3 ke bawah mengalikan sel kosong dan hasilnya salah semua.',
+    syntaxGuide: {
+      signature: '=B2*C2  |  =ROUND(D2*(1+$G$2), 0)',
+      arguments: [
+        { name: 'B2*C2', desc: 'Referensi relatif: saat Fill Down, baris otomatis turun menjadi B3*C3, B4*C4, dst.' },
+        { name: '$G$2', desc: 'Referensi absolut: tanda $ mengunci kolom G dan baris 2 agar selalu mengacu ke tarif 11%.' },
+        { name: 'ROUND(..., 0)', desc: 'Membulatkan rupiah ke bilangan bulat terdekat agar laporan pajak bebas selisih koma.' },
+      ],
+      officeTrap:
+        'Di Excel desktop, tekan tombol F4 (atau Fn+F4) setelah memilih sel G2 untuk memunculkan $G$2 secara otomatis tanpa mengetik simbol dolar satu per satu.',
+    },
+    sheetName: 'Aritmatika_PPN_900',
+    initialData: basicMath.initialData,
+    editableRanges: [
+      { col: 3, startRow: 1, endRow: 900 },
+      { col: 4, startRow: 1, endRow: 900 },
+    ],
+    columnWidths: [155, 70, 130, 155, 165, 150, 95],
+    columnFormats: {
+      1: { format: 'number', align: 'right' },
+      2: { format: 'currency', align: 'right' },
+      3: { format: 'currency', align: 'right' },
+      4: { format: 'currency', align: 'right' },
+    },
+    cellFormats: {
+      G2: { format: 'percent', align: 'right', bold: true },
+    },
+    tasks: [
+      {
+        id: 't02-subtotal',
+        title: 'Hitung Subtotal 900 Order (D2:D901)',
+        instruction:
+          'Isi D2 dengan perkalian Qty kali Harga Satuan (=B2*C2), lalu jalankan Fill Down ke D901.',
+        rangeCheck: {
+          col: 3,
+          startRow: 1,
+          endRow: 900,
+          expectedValues: basicMath.expectedSubtotals,
+          numericTolerance: 0.5,
+          requiredFormulaTokens: ['*'],
+          hintFormulaRow2: '=B2*C2',
+          labelRange: 'D2:D901',
+        },
+        hints: [
+          'Ketik =B2*C2 di D2 karena Qty ada di kolom B dan Harga Satuan di kolom C.',
+          'Klik tombol Fill Down (D2 -> D901) untuk menyalin ke seluruh 900 baris.',
+        ],
+      },
+      {
+        id: 't02-ppn-locked',
+        title: 'Hitung Total + PPN 11% Terkunci $G$2 (E2:E901)',
+        instruction:
+          'Isi E2 dengan =ROUND(D2*(1+$G$2), 0) agar tarif PPN G2 tetap terkunci, lalu Fill Down ke E901.',
+        rangeCheck: {
+          col: 4,
+          startRow: 1,
+          endRow: 900,
+          expectedValues: basicMath.expectedTotalsWithTax,
+          numericTolerance: 0.5,
+          requiredFormulaTokens: ['$2'],
+          hintFormulaRow2: '=ROUND(D2*(1+$G$2), 0)',
+          labelRange: 'E2:E901',
+        },
+        hints: [
+          'Pastikan menulis $G$2 (bukan G2 polos) supaya saat ditarik ke baris 3 tidak membaca sel teks di G3.',
+          'Rumus lengkap di E2: =ROUND(D2*(1+$G$2), 0)',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'mod-text-code',
+    order: 3,
+    slug: 'olah-teks-kode',
+    category: 'Teks & Cleaning',
+    title: 'Ekstraksi Kode: LEFT, MID, RIGHT',
+    subtitle: 'Pecah 880 kode dokumen ERP (JKT-FIN-2026) menjadi kolom Cabang, Divisi, dan Tahun.',
+    formulasCovered: ['LEFT', 'MID', 'RIGHT'],
+    estimatedMinutes: 6,
+    rowCount: 880,
+    corporateContext:
+      'Data export ERP sering menggabungkan kode lokasi, departemen, dan tahun menjadi satu string seperti JKT-FIN-2026. Untuk membuat Pivot per cabang atau tahun, kode ini harus dipecah terlebih dulu.',
+    syntaxGuide: {
+      signature: '=LEFT(A2, 3)  |  =MID(A2, 5, 3)  |  =RIGHT(A2, 4)',
+      arguments: [
+        { name: 'LEFT(teks, jumlah)', desc: 'Mengambil N karakter pertama dari sisi kiri (3 huruf kode cabang).' },
+        { name: 'MID(teks, mulai, panjang)', desc: 'Mengambil huruf di tengah: karakter ke-5 sepanjang 3 huruf (melewati tanda strip "-").' },
+        { name: 'RIGHT(teks, jumlah)', desc: 'Mengambil 4 digit terakhir dari sisi kanan (tahun dokumen).' },
+      ],
+      officeTrap:
+        'Hitungan posisi MID di Excel dimulai dari 1, bukan 0, dan tanda hubung "-" ikut dihitung sebagai 1 karakter. Pada JKT-FIN-2026, huruf F berada di posisi ke-5.',
+    },
+    sheetName: 'Ekstraksi_Kode_880',
+    initialData: textCode.initialData,
+    editableRanges: [
+      { col: 2, startRow: 1, endRow: 880 },
+      { col: 3, startRow: 1, endRow: 880 },
+      { col: 4, startRow: 1, endRow: 880 },
+    ],
+    columnWidths: [175, 145, 175, 175, 165],
+    columnFormats: {
+      1: { format: 'currency', align: 'right' },
+      2: { align: 'center' },
+      3: { align: 'center' },
+      4: { align: 'center' },
+    },
+    tasks: [
+      {
+        id: 't03-left',
+        title: 'Ambil 3 Huruf Cabang di Kolom C (C2:C881)',
+        instruction: 'Isi C2 dengan =LEFT(A2, 3), lalu Fill Down ke C881.',
+        rangeCheck: {
+          col: 2,
+          startRow: 1,
+          endRow: 880,
+          expectedValues: textCode.expectedBranches,
+          requiredFormulaTokens: ['LEFT'],
+          hintFormulaRow2: '=LEFT(A2, 3)',
+          labelRange: 'C2:C881',
+        },
+        hints: ['Ambil 3 karakter dari kiri sel A2: =LEFT(A2, 3)'],
+      },
+      {
+        id: 't03-mid',
+        title: 'Ambil 3 Huruf Divisi di Kolom D (D2:D881)',
+        instruction: 'Isi D2 dengan =MID(A2, 5, 3), lalu Fill Down ke D881.',
+        rangeCheck: {
+          col: 3,
+          startRow: 1,
+          endRow: 880,
+          expectedValues: textCode.expectedDivisions,
+          requiredFormulaTokens: ['MID'],
+          hintFormulaRow2: '=MID(A2, 5, 3)',
+          labelRange: 'D2:D881',
+        },
+        hints: ['Kode divisi dimulai pada karakter ke-5 sepanjang 3 karakter: =MID(A2, 5, 3)'],
+      },
+      {
+        id: 't03-right',
+        title: 'Ambil 4 Digit Tahun di Kolom E (E2:E881)',
+        instruction: 'Isi E2 dengan =RIGHT(A2, 4), lalu Fill Down ke E881.',
+        rangeCheck: {
+          col: 4,
+          startRow: 1,
+          endRow: 880,
+          expectedValues: textCode.expectedYears,
+          requiredFormulaTokens: ['RIGHT'],
+          hintFormulaRow2: '=RIGHT(A2, 4)',
+          labelRange: 'E2:E881',
+        },
+        hints: ['Ambil 4 karakter dari kanan sel A2: =RIGHT(A2, 4)'],
+      },
+    ],
+  },
+  {
+    id: 'mod-cleaning',
+    order: 4,
     slug: 'data-cleaning',
-    category: 'Dasar & Cleaning',
+    category: 'Teks & Cleaning',
     title: 'Data Cleaning & Anti Error',
     subtitle: 'Rapihin 900 nama vendor berantakan dan amankan pembagian dari error #DIV/0!.',
     formulasCovered: ['TRIM', 'PROPER', 'IFERROR'],
@@ -94,7 +381,7 @@ export const CURRICULUM_MODULES: LessonModule[] = [
   },
   {
     id: 'mod-logic',
-    order: 2,
+    order: 5,
     slug: 'logika-rekap',
     category: 'Logika & Rekap',
     title: 'Rekap & Logika 1.000 Transaksi',
@@ -180,7 +467,7 @@ export const CURRICULUM_MODULES: LessonModule[] = [
   },
   {
     id: 'mod-vlookup',
-    order: 3,
+    order: 6,
     slug: 'vlookup',
     category: 'Lookup',
     title: 'VLOOKUP 900 Pesanan Gudang',
@@ -257,7 +544,7 @@ export const CURRICULUM_MODULES: LessonModule[] = [
   },
   {
     id: 'mod-hlookup',
-    order: 4,
+    order: 7,
     slug: 'hlookup',
     category: 'Lookup',
     title: 'HLOOKUP 850 Invoice Tarif',
@@ -345,7 +632,7 @@ export const CURRICULUM_MODULES: LessonModule[] = [
   },
   {
     id: 'mod-xlookup',
-    order: 5,
+    order: 8,
     slug: 'xlookup',
     category: 'Lookup',
     title: 'XLOOKUP & INDEX-MATCH (920 Baris)',
@@ -418,8 +705,36 @@ export const CURRICULUM_MODULES: LessonModule[] = [
     ],
   },
   {
+    id: 'mod-pivot',
+    order: 9,
+    slug: 'pivot-table',
+    category: 'Pivot Table',
+    labKind: 'pivot',
+    title: 'Pivot Table: Rekap Silang 960 Transaksi',
+    subtitle: 'Susun laporan manajemen 2 dimensi dari 960 order retail lewat Filter, Rows, Columns, dan Values.',
+    formulasCovered: ['PIVOT TABLE', 'SUM', 'AVERAGE', 'FILTERS'],
+    estimatedMinutes: 8,
+    rowCount: 960,
+    corporateContext:
+      'Manajer tidak butuh 960 baris data mentah, melainkan matriks perbandingan omzet antar Cabang dan Kategori atau rata-rata order per Kuartal. Di sini kamu berlatih menyusun Pivot Table tanpa rumus manual panjang.',
+    syntaxGuide: {
+      signature: 'Filters (Saring) -> Rows (Baris) -> Columns (Kolom) -> Values (Hitung)',
+      arguments: [
+        { name: 'Filters', desc: 'Menyaring transaksi sebelum dihitung, misalnya hanya menghitung status "Lunas".' },
+        { name: 'Rows & Columns', desc: 'Menempatkan kategori pengelompokan vertikal (ke bawah) dan horizontal (ke kanan).' },
+        { name: 'Values (SUM / AVG / COUNT)', desc: 'Mengagregasi angka Omzet atau Unit, atau mengubahnya jadi % Grand Total.' },
+      ],
+      officeTrap:
+        'Pastikan data mentah punya judul kolom di baris pertama, tidak ada sel tergabung (Merged Cells), dan ingat klik PivotTable Analyze -> Refresh jika data sumber berubah.',
+    },
+    sheetName: 'Pivot_Retail_960',
+    initialData: [['Pivot']],
+    editableRanges: [],
+    tasks: [],
+  },
+  {
     id: 'mod-exam',
-    order: 6,
+    order: 10,
     slug: 'simulasi-tes',
     category: 'Simulasi Magang',
     title: 'Simulasi Tes Perusahaan (1.000 Order)',
