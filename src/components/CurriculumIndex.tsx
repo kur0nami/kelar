@@ -80,7 +80,7 @@ export function CurriculumIndex({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Cari rumus (XLOOKUP, SUMIFS...)"
-            className="w-full min-h-[44px] pl-9 pr-3 py-2 text-sm rounded-lg border hairline bg-[var(--tone-1)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--brand-primary)] focus:outline-none"
+            className="w-full min-h-[44px] pl-9 pr-3 py-2 text-base sm:text-sm rounded-lg border hairline bg-[var(--tone-1)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--brand-primary)] focus:outline-none"
           />
         </div>
       </div>

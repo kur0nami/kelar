@@ -41,7 +41,7 @@ export function ExamPage({
             <button
               type="button"
               onClick={() => onNavigate('/latihan')}
-              className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium border hairline rounded-md bg-[var(--tone-1)] text-[var(--text-primary)] hover:bg-[var(--tone-2)] transition-colors"
+              className="pressable min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium border hairline rounded-md bg-[var(--tone-1)] text-[var(--text-primary)] hover:bg-[var(--tone-2)]"
             >
               <Table size={14} weight="bold" aria-hidden="true" />
               <span>Kembali ke Studio Latihan</span>
@@ -51,10 +51,10 @@ export function ExamPage({
               <button
                 type="button"
                 onClick={onResetProgress}
-                className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium border hairline rounded-md bg-[var(--tone-1)] text-[var(--text-secondary)] hover:text-[var(--danger)] transition-colors"
+                className="pressable min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium border hairline rounded-md bg-[var(--tone-1)] text-[var(--text-secondary)] hover:text-[var(--danger)]"
               >
                 <Trash size={14} aria-hidden="true" />
-                <span>Reset Progress ({completedCount}/{totalModules})</span>
+                <span className="tabular-nums">Reset Progress ({completedCount}/{totalModules})</span>
               </button>
             )}
           </div>
@@ -65,7 +65,7 @@ export function ExamPage({
           <div className="space-y-1.5 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-mono-excel text-xs font-semibold uppercase tracking-wider text-[var(--accent-amber)]">
-                Layer 2 / Evaluasi Akhir Magang
+                Evaluasi Akhir · 1.000 Order FMCG
               </span>
               {isExamPassed && (
                 <span className="inline-flex items-center gap-1 font-mono-excel text-xs font-semibold px-2 py-0.5 rounded bg-[var(--bg-cell-target)] text-[var(--brand-primary)]">
@@ -80,7 +80,7 @@ export function ExamPage({
             >
               Simulasi Tes Masuk Perusahaan (1.000 Order)
             </h1>
-            <p className="text-sm text-[var(--text-secondary)]">
+            <p className="text-sm text-[var(--text-secondary)] max-w-[65ch]">
               Selesaikan dua tahap tanpa mengetik angka manual: tarik Region untuk 1.000 order di kolom C, lalu hitung 3 ringkasan eksekutif di I12:I14.
             </p>
           </div>

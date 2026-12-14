@@ -48,7 +48,7 @@ export function LearnPage({
 
           <div className="flex items-center gap-2">
             <span className="font-mono-excel text-xs text-[var(--text-muted)]">
-              Layer 2 / Ruang Belajar Materi
+              Panduan Konsep &amp; Sintaks
             </span>
           </div>
         </div>
@@ -70,9 +70,9 @@ export function LearnPage({
                       type="button"
                       onClick={() => setSelectedSlug(item.slug)}
                       aria-current={selected ? 'page' : undefined}
-                      className={`w-full min-h-[54px] text-left p-4 rounded-xl border transition-all flex items-start justify-between gap-3 ${
+                      className={`pressable w-full min-h-[54px] text-left p-4 rounded-xl border transition-[background-color,border-color,box-shadow,transform] duration-150 ease-[var(--ease-out)] flex items-start justify-between gap-3 ${
                         selected
-                          ? 'border-[var(--brand-primary)] bg-[var(--tone-1)] studio-shell'
+                          ? 'border-[var(--brand-primary)] bg-[var(--tone-1)] card-surface'
                           : 'hairline bg-[var(--tone-2)]/50 hover:bg-[var(--tone-1)]'
                       }`}
                     >
@@ -116,7 +116,7 @@ export function LearnPage({
               >
                 {guide.title}
               </h1>
-              <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed">
+              <p className="text-base sm:text-lg text-[var(--text-secondary)] max-w-[65ch] leading-relaxed">
                 {guide.summary}
               </p>
             </header>
@@ -126,7 +126,7 @@ export function LearnPage({
               <h2 className="text-xs font-mono-excel font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                 Kapan Dipakai di Kantor
               </h2>
-              <p className="text-sm sm:text-base text-[var(--text-primary)] leading-relaxed">
+              <p className="text-sm sm:text-base text-[var(--text-primary)] max-w-[65ch] leading-relaxed">
                 {guide.whenToUse}
               </p>
             </div>

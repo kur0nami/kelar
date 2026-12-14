@@ -36,6 +36,10 @@ export function App() {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     saveTheme(theme);
+    const themeColor = theme === 'dark' ? '#0a0c0b' : '#faf9f5';
+    document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+      meta.setAttribute('content', themeColor);
+    });
   }, [theme]);
 
   useEffect(() => {
@@ -93,14 +97,14 @@ export function App() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+    <div className="min-h-dvh flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <a href="#main-content" className="skip-link">
         Langsung ke materi utama
       </a>
 
-      {/* Floating Pill Navbar (single blurred element per R-10) */}
-      <header className="sticky top-3 z-40 px-4">
-        <div className="max-w-5xl mx-auto rounded-full border hairline bg-[var(--bg-canvas)]/88 backdrop-blur-md px-4 sm:px-5 h-14 flex items-center justify-between gap-4 studio-shell">
+      {/* Floating Pill Navbar (single blurred element) with subtle top fade scrim */}
+      <header className="sticky top-3 z-40 px-4 before:pointer-events-none before:absolute before:inset-x-0 before:-top-3 before:h-20 before:bg-gradient-to-b before:from-[var(--bg-canvas)] before:via-[var(--bg-canvas)]/85 before:to-transparent">
+        <div className="relative z-10 max-w-5xl mx-auto rounded-full border hairline bg-[var(--bg-canvas)]/88 backdrop-blur-md px-4 sm:px-5 h-14 flex items-center justify-between gap-4 card-surface">
           <a
             href="/"
             onClick={(e) => handleRouteClick(e, '/')}
@@ -140,11 +144,11 @@ export function App() {
             >
               <div className="w-12 h-1.5 rounded-full bg-[var(--tone-3)] overflow-hidden">
                 <div
-                  className="h-full bg-[var(--brand-primary)] transition-all duration-300"
-                  style={{ width: `${progressPct}%` }}
+                  className="w-full h-full origin-left bg-[var(--brand-primary)] transition-transform duration-200 ease-[var(--ease-out)]"
+                  style={{ transform: `scaleX(${progressPct / 100})` }}
                 />
               </div>
-              <span className="font-mono-excel text-[11px] font-medium text-[var(--text-secondary)]">
+              <span className="font-mono-excel tabular-nums text-[11px] font-medium text-[var(--text-secondary)]">
                 {completedCount}/{totalModules} Modul
               </span>
             </div>
@@ -185,7 +189,7 @@ export function App() {
         {mobileMenuOpen && (
           <div
             id="mobile-nav-drawer"
-            className="md:hidden max-w-5xl mx-auto mt-2 rounded-2xl border hairline bg-[var(--tone-1)] studio-shell px-4 py-4 space-y-1"
+            className="mobile-drawer-panel md:hidden relative z-10 max-w-5xl mx-auto mt-2 rounded-2xl border hairline bg-[var(--tone-1)] card-surface px-4 py-4 space-y-1"
           >
             {navItems.map((item) => {
               const active = path === item.to;

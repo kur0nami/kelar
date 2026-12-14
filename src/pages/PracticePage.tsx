@@ -58,7 +58,7 @@ export function PracticePage({
             <button
               type="button"
               onClick={() => onNavigate(`/belajar?topik=${activeModule.slug}`)}
-              className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium border hairline rounded-md bg-[var(--tone-1)] text-[var(--text-primary)] hover:bg-[var(--tone-2)] transition-colors"
+              className="pressable min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium border hairline rounded-md bg-[var(--tone-1)] text-[var(--text-primary)] hover:bg-[var(--tone-2)]"
             >
               <BookOpen size={14} weight="bold" aria-hidden="true" />
               <span>Baca Materi Topik Ini</span>
@@ -66,7 +66,7 @@ export function PracticePage({
             <button
               type="button"
               onClick={() => onNavigate('/tes')}
-              className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold border hairline rounded-md bg-[var(--tone-2)] text-[var(--text-primary)] hover:bg-[var(--tone-3)] transition-colors"
+              className="pressable min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold border hairline rounded-md bg-[var(--tone-2)] text-[var(--text-primary)] hover:bg-[var(--tone-3)]"
             >
               <span>Lanjut Simulasi Tes</span>
               <ArrowRight size={14} weight="bold" aria-hidden="true" />
@@ -77,16 +77,13 @@ export function PracticePage({
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
           <div>
             <p className="font-mono-excel text-xs font-semibold uppercase tracking-wider text-[var(--accent-amber)] mb-1.5">
-              Layer 2 / Studio Praktik 850–1.000 Baris
+              Studio Praktik · 850-1.000 Baris
             </p>
             <h1
               id="practice-heading"
-              className="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-[var(--text-primary)]"
+              className="font-display text-3xl sm:text-5xl font-semibold tracking-[-0.025em] text-[var(--text-primary)]"
             >
-              Studio Latihan{' '}
-              <em className="italic font-normal text-[var(--brand-primary)]">
-                Interaktif.
-              </em>
+              Studio Latihan
             </h1>
           </div>
           <p className="text-sm text-[var(--text-secondary)] max-w-md">

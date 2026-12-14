@@ -189,7 +189,7 @@ export function HeroSplitShowcase({
           }}
           onPointerUp={() => setDragging(false)}
           onPointerCancel={() => setDragging(false)}
-          className="relative select-none overflow-hidden hero-sheet-fade"
+          className="relative select-none touch-pan-y overflow-hidden hero-sheet-fade"
         >
           {/* Base Layer (Right Side): Clean Evaluated Results */}
           <div className="w-full overflow-x-hidden">
@@ -285,6 +285,7 @@ export function HeroSplitShowcase({
               aria-valuemax={88}
               aria-valuenow={splitPct}
               onPointerDown={(e) => {
+                if (dragging) return;
                 e.currentTarget.setPointerCapture(e.pointerId);
                 setDragging(true);
               }}
@@ -297,7 +298,7 @@ export function HeroSplitShowcase({
                   setSplitPct((p) => Math.min(88, p + 6));
                 }
               }}
-              className="pointer-events-auto my-1 w-9 h-9 rounded-full bg-[var(--accent-amber)] text-white shadow-md flex items-center justify-center hover:scale-105 transition-transform"
+              className="pointer-events-auto touch-none my-1 w-9 h-9 rounded-full bg-[var(--accent-amber)] text-white shadow-md flex items-center justify-center transition-transform duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:scale-105 active:scale-95"
             >
               <ArrowsHorizontal size={18} weight="bold" aria-hidden="true" />
             </button>

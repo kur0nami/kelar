@@ -30,6 +30,12 @@
   --danger-soft: #fef2f2;
   --focus-ring: #115e38;
   --bevel-color: #093a21;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --card-shadow:
+    0 1px 2px rgba(18, 21, 19, 0.04),
+    0 6px 16px -8px rgba(18, 21, 19, 0.07);
   --studio-shell-shadow:
     0 1px 0 rgba(255, 255, 255, 0.9) inset,
     0 32px 72px -28px rgba(18, 21, 19, 0.14),
@@ -70,6 +76,9 @@
   --danger-soft: #2e1111;
   --focus-ring: #34d399;
   --bevel-color: #15803d;
+  --card-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.04) inset,
+    0 8px 20px -10px rgba(0, 0, 0, 0.55);
   --studio-shell-shadow:
     0 1px 0 rgba(255, 255, 255, 0.05) inset,
     0 36px 80px -26px rgba(0, 0, 0, 0.8),
@@ -93,14 +102,16 @@ html {
 
 body {
   margin: 0;
-  min-height: 100vh;
+  min-height: 100dvh;
   background-color: var(--bg-canvas);
   color: var(--text-primary);
   overflow-x: clip;
   line-height: 1.6;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }
 
-/* R-39: cursor affordance in base CSS layer */
+/* R-39 + mobile-native touch & tap-highlight hygiene */
 a[href],
 button:not(:disabled),
 summary,
@@ -113,6 +124,14 @@ input[type="radio"]:not(:disabled),
 [role="switch"]:not([aria-disabled="true"]),
 [role="slider"] {
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+button,
+[role="tab"],
+[role="slider"] {
+  user-select: none;
 }
 
 button:disabled,
@@ -145,8 +164,20 @@ input:disabled,
   border-color: var(--border-line);
 }
 
+.card-surface {
+  box-shadow: var(--card-shadow);
+}
+
 .studio-shell {
   box-shadow: var(--studio-shell-shadow);
+}
+
+.pressable {
+  transition: transform 160ms var(--ease-out), background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.pressable:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 /* Smooth tonal transitions between sections (zero jarring hard jumps) */
@@ -172,17 +203,31 @@ input:disabled,
 /* Tactile 3D bevel button */
 .btn-tactile {
   box-shadow: 0 3px 0 var(--bevel-color);
-  transition: transform 140ms ease, box-shadow 140ms ease, background-color 150ms ease;
+  transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out), background-color 150ms ease;
 }
 
-.btn-tactile:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 0 var(--bevel-color);
+@media (hover: hover) and (pointer: fine) {
+  .btn-tactile:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 0 var(--bevel-color);
+  }
 }
 
 .btn-tactile:active:not(:disabled) {
-  transform: translateY(2px);
+  transform: translateY(2px) scale(0.985);
   box-shadow: 0 1px 0 var(--bevel-color);
+}
+
+.mobile-drawer-panel {
+  transform-origin: top right;
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+}
+
+@starting-style {
+  .mobile-drawer-panel {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
 }
 
 /* Bottom alpha dissolve on hero showcase sheet */
@@ -210,7 +255,7 @@ input:disabled,
 @keyframes fadeUpEditorial {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -219,7 +264,19 @@ input:disabled,
 }
 
 .animate-editorial-in {
-  animation: fadeUpEditorial 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fadeUpEditorial 280ms var(--ease-out) both;
+}
+
+.stagger-1 {
+  animation-delay: 0ms;
+}
+
+.stagger-2 {
+  animation-delay: 50ms;
+}
+
+.stagger-3 {
+  animation-delay: 90ms;
 }
 
 .thin-scroll::-webkit-scrollbar {
@@ -244,11 +301,14 @@ input:disabled,
   html {
     scroll-behavior: auto;
   }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  .animate-editorial-in {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .pressable,
+  .btn-tactile,
+  .mobile-drawer-panel {
+    transition-property: opacity, background-color, border-color, color;
   }
 }

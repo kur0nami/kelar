@@ -434,7 +434,7 @@ export function SpreadsheetLab({ module, isCompleted, onModulePassed }: Spreadsh
                 ? `Ketik rumus (misal ${currentHintPlaceholder}) lalu Enter`
                 : 'Cell referensi terkunci (klik cell target berwarna hijau)'
             }
-            className="flex-1 min-w-[220px] min-h-[38px] px-3 py-1.5 font-mono-excel text-xs sm:text-sm border hairline rounded-sm bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] disabled:opacity-70"
+            className="flex-1 min-w-[220px] min-h-[38px] px-3 py-1.5 font-mono-excel text-base sm:text-sm border hairline rounded-sm bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] disabled:opacity-70"
           />
 
           <div className="flex items-center gap-2">
@@ -624,7 +624,7 @@ export function SpreadsheetLab({ module, isCompleted, onModulePassed }: Spreadsh
                                 commitCellValue(rIdx, cIdx, draftValue);
                                 setEditingCoord(null);
                               }}
-                              className="w-full h-[39px] px-3 font-mono-excel text-xs sm:text-sm bg-[var(--bg-surface)] text-[var(--text-primary)] outline-none"
+                              className="w-full h-[39px] px-3 font-mono-excel text-base sm:text-sm bg-[var(--bg-surface)] text-[var(--text-primary)] outline-none"
                             />
                           ) : (
                             <div
@@ -681,8 +681,8 @@ export function SpreadsheetLab({ module, isCompleted, onModulePassed }: Spreadsh
           </span>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <span className="font-mono-excel text-[11px] text-[var(--text-muted)] mr-1">
-              Baris {firstVisibleSheetRow}–{lastVisibleSheetRow} dari {module.initialData.length}
+            <span className="font-mono-excel tabular-nums text-[11px] text-[var(--text-muted)] mr-1">
+              Baris {firstVisibleSheetRow}-{lastVisibleSheetRow} dari {module.initialData.length}
             </span>
             {[
               { label: 'Baris 2', row: 2 },
@@ -784,7 +784,7 @@ export function SpreadsheetLab({ module, isCompleted, onModulePassed }: Spreadsh
                       Tugas 0{idx + 1}
                     </span>
                     <span
-                      className={`font-mono-excel text-xs font-semibold ${
+                      className={`font-mono-excel tabular-nums text-xs font-semibold ${
                         passedCount === totalCount && totalCount > 0
                           ? 'text-[var(--brand-primary)]'
                           : 'text-[var(--text-secondary)]'
@@ -797,8 +797,8 @@ export function SpreadsheetLab({ module, isCompleted, onModulePassed }: Spreadsh
                   {/* Thin real progress track */}
                   <div className="w-full h-1.5 bg-[var(--tone-2)] overflow-hidden rounded-full">
                     <div
-                      className="h-full bg-[var(--brand-primary)] transition-all duration-300"
-                      style={{ width: `${pct}%` }}
+                      className="w-full h-full origin-left bg-[var(--brand-primary)] transition-transform duration-200 ease-[var(--ease-out)]"
+                      style={{ transform: `scaleX(${pct / 100})` }}
                     />
                   </div>
 
