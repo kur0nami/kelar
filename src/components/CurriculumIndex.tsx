@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { CheckCircle, MagnifyingGlass } from '@phosphor-icons/react';
 import { LessonModule } from '../types/excel';
 
@@ -13,8 +14,6 @@ interface CurriculumIndexProps {
   onResetFilters: () => void;
 }
 
-const CATEGORIES = ['Semua', 'Dasar & Cleaning', 'Logika & Rekap', 'Lookup', 'Simulasi Magang'];
-
 export function CurriculumIndex({
   modules,
   activeModuleId,
@@ -26,6 +25,11 @@ export function CurriculumIndex({
   onSelectModule,
   onResetFilters,
 }: CurriculumIndexProps) {
+  const categories = useMemo(() => {
+    const unique = Array.from(new Set(modules.map((m) => m.category)));
+    return ['Semua', ...unique];
+  }, [modules]);
+
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const filtered = modules.filter((mod) => {
     const matchCategory = categoryFilter === 'Semua' || mod.category === categoryFilter;
@@ -41,7 +45,7 @@ export function CurriculumIndex({
     <div aria-label="Navigasi Chapter Kurikulum" className="mb-8">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b hairline">
         <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter kategori modul">
-          {CATEGORIES.map((cat) => {
+          {categories.map((cat) => {
             const selected = categoryFilter === cat;
             return (
               <button
